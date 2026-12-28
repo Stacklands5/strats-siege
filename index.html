@@ -46,6 +46,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin-top:14px}
 .vid{background:var(--up);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 .vid h3{font-size:22px;overflow-wrap:anywhere}.vid p{overflow-wrap:anywhere}.vid .btn{flex:1}.vid button{background:var(--line)}.vid .hot{background:var(--hot);flex:1}
+.media{display:grid;gap:10px;place-content:center;justify-items:stretch;text-align:center;min-height:96px;background:#111013;border-radius:6px;overflow:hidden;color:var(--soft)}.media p{padding:14px 14px 0}.media .btn{margin:0 14px 14px}.media iframe,.media video{display:block;width:100%;border:0;background:#000}.media iframe{aspect-ratio:9/16;min-height:578px}.media video{max-height:78dvh}.list.big{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
 .empty{padding:28px 0;color:var(--soft);max-width:60ch}
 </style>
 <main>
@@ -56,12 +57,12 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 <section id="map" hidden>
 <div id="sites"></div>
 <div class="row" id="sides"><button data-s="">Todo</button><button data-s="def">Defensa</button><button data-s="atk">Ataque</button><button id="ren">Renombrar punto</button></div>
-<div id="vids" class="list"></div>
+<div id="vids" class="list big"></div>
 </section>
 </main>
 <footer class="row"><button id="inst" hidden>Instalar en el móvil</button><button id="inv">Invitar a un amigo</button><p id="fmsg" class="soft" role="status"></p></footer>
-<style>footer{max-width:1240px;margin:auto;padding:8px max(16px,3vw) 24px}#pl{padding:12px;width:min(420px,calc(100vw - 16px));max-height:96dvh}#pf{display:block;width:100%;height:min(68dvh,740px);border:0;border-radius:6px;background:#000;margin:10px 0}#pn{overflow-wrap:anywhere;margin-bottom:10px}#pl .btn{flex:1}</style>
-<dialog id="pl" aria-labelledby="pt"><h2 id="pt"></h2><p id="pm" class="soft" role="status"></p><iframe id="pf" title="Vídeo de la strat" allow="autoplay; fullscreen; encrypted-media" allowfullscreen hidden></iframe><p id="pn"></p><div class="row"><a id="po" class="btn" target="_blank" rel="noopener">Abrir fuera</a><button class="hot" data-close>Cerrar</button></div></dialog>
+<style>footer{max-width:1240px;margin:auto;padding:8px max(16px,3vw) 24px}#pl{padding:12px;width:min(420px,calc(100vw - 16px));max-height:96dvh}#pm{margin:10px 0}#pm iframe{height:min(68dvh,740px);min-height:0;aspect-ratio:auto}#pm video{max-height:66dvh}#pn{overflow-wrap:anywhere;margin-bottom:10px}#pl .btn{flex:1}</style>
+<dialog id="pl" aria-labelledby="pt"><h2 id="pt"></h2><div id="pm" class="media"></div><p id="pn"></p><div class="row"><a id="po" class="btn" target="_blank" rel="noopener">Abrir fuera</a><button class="hot" data-close>Cerrar</button></div></dialog>
 <dialog id="cd" aria-labelledby="ct"><h2 id="ct">Código del grupo</h2><form id="cf"><p class="soft">Lo pide solo la primera vez en cada móvil. Te lo pasa quien ha montado la app.</p><label>Código<input id="cc" autocomplete="off" autocapitalize="none" spellcheck="false"></label><p id="cerr" class="err" role="alert"></p><button class="hot">Entrar</button></form></dialog>
 <style>
 dialog{background:var(--up);color:var(--ink);border:0;border-radius:10px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
@@ -70,6 +71,7 @@ dialog button{background:var(--line)}dialog .hot{background:var(--hot)}.err{colo
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Añadir vídeo</h2>
 <form id="f"><label>Enlace<input id="url" inputmode="url" placeholder="https://vm.tiktok.com/…" autocomplete="off"></label>
+<label>O sube el vídeo<input id="vf" type="file" accept="video/*"></label><p class="soft" id="vh">En TikTok: Compartir → Guardar vídeo. Luego elígelo aquí. Máximo 30 MB.</p>
 <a id="see" class="btn" target="_blank" rel="noopener" hidden>Ver el vídeo</a>
 <label>Mapa<select id="mapa"></select></label><label>Punto<select id="punto"></select></label>
 <label>Lado<select id="lado"><option value="">Sin indicar</option><option value="def">Defensa</option><option value="atk">Ataque</option></select></label>
@@ -121,19 +123,22 @@ const clean=u=>{try{const x=new URL(u);x.hash='';if(!/youtube/.test(x.host))x.se
 const vid=u=>'v'+u.replace(/^https:\/\/(www\.)?/,'').replace(/[^\w]+/g,'_').slice(-90);
 const card=(v,where)=>{const m=byMap(v.map),s=m?.sites.find(s=>s.id==v.site);
  const meta=[where&&m?m.name:'',where&&s?sname(s):'',SD[v.side]||''].filter(Boolean).join(' · ');
- return `<article class="vid"><div><h3>${esc(v.title||'Vídeo sin nombre')}</h3>${meta?`<p class="soft">${esc(meta)}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div><div class="row">${okUrl(v.url)?`<button class="hot" data-play="${esc(v.id)}">Ver vídeo</button>`:''}<button data-edit="${esc(v.id)}">${v.site?'Editar':'Clasificar'}</button></div></article>`};
+ return `<article class="vid"><div><h3>${esc(v.title||'Vídeo sin nombre')}</h3>${meta?`<p class="soft">${esc(meta)}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div>${where?'':`<div class="media" data-m="${esc(v.id)}"></div>`}<div class="row">${where&&(v.file||okUrl(v.url))?`<button class="hot" data-play="${esc(v.id)}">Ver vídeo</button>`:''}<button data-edit="${esc(v.id)}">${v.site?'Editar':'Clasificar'}</button></div></article>`};
+// Solo se repinta si algo cambia, para no cortar un vídeo que se está viendo
+let last='';const paint=(h,l=[])=>{const k=h+l.map(v=>v.url+(v.fid||''));if(k===last)return;last=k;seen.disconnect();$('vids').innerHTML=h;document.querySelectorAll('#vids .media').forEach(e=>seen.observe(e))};
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const v=V.find(v=>v.id==e.target.dataset.m);if(v)mount(e.target,v)}),{rootMargin:'150px'});
 const draw=()=>{
  const h=location.hash.slice(1),m=byMap(h),isIn=h=='sin-clasificar';
  $('back').hidden=!m&&!isIn;$('home').hidden=!!m||isIn;$('map').hidden=!m&&!isIn;
  $('title').textContent=m?m.name:isIn?'Sin clasificar':'ROAD TO CHAMPION';
  if(cur!==h){cur=h;site=m?m.sites[0].id:'';if(m){const w=m.sites.find(s=>V.some(v=>v.site==s.id));if(w)site=w.id}scrollTo(0,0)}
  $('sites').hidden=$('sides').hidden=isIn;
- if(isIn){const l=inb();$('vids').innerHTML=l.map(v=>card(v,1)).join('')||'<p class="empty">Todo clasificado. No queda ningún vídeo pendiente.</p>';return}
+ if(isIn){const l=inb();paint(l.map(v=>card(v,1)).join('')||'<p class="empty">Todo clasificado. No queda ningún vídeo pendiente.</p>');return}
  if(m){
   $('sites').innerHTML=m.sites.map(s=>`<button data-site="${s.id}" aria-pressed="${s.id==site}"><small>${FL[s.floor]}</small><span>${esc(sname(s))}</span><small>${cnt(V.filter(v=>v.site==s.id).length)}</small></button>`).join('');
   document.querySelectorAll('#sides [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==side));
   const all=V.filter(v=>v.site==site),l=all.filter(v=>!side||!v.side||v.side==side);
-  $('vids').innerHTML=l.map(v=>card(v)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay strats para este punto. Pulsa «Añadir vídeo» y pega el enlace.'}</p>`;return}
+  paint(l.map(v=>card(v)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay strats para este punto. Pulsa «Añadir vídeo» y pega el enlace o sube el vídeo.'}</p>`,l);return}
  const q=norm($('q').value.trim()),p=inb().length;
  $('inbox').hidden=!p||!!q;$('inbox').innerHTML=`<span>${p} sin clasificar</span><span>Ordenarlos</span>`;
  const hit=M.filter(m=>!q||m.al.some(a=>a.includes(q))||m.sites.some(s=>norm(sname(s)+' '+s.en).includes(q)));
@@ -148,21 +153,26 @@ const open=(v,q)=>{edit=v||null;queue=!!q;const x=v||{map:byMap(cur)?cur:'',site
  $('dt').textContent=q?`Clasificar (quedan ${inb().length})`:v?'Editar vídeo':'Añadir vídeo';
  $('url').value=x.url||'';$('url').readOnly=!!v;$('see').hidden=!v||!okUrl(v.url);if(v)$('see').href=okUrl(v.url)?v.url:'#';
  $('mapa').value=x.map||'';fillSites(x.map,x.site);$('lado').value=x.side||'';$('nom').value=x.title||'';$('nota').value=x.note||'';
+ $('vf').value='';$('vh').textContent=v?.file?'Ya tiene un vídeo subido. Si eliges otro, lo cambia.':'En TikTok: Compartir → Guardar vídeo. Luego elígelo aquí. Máximo 30 MB.';
  $('ferr').textContent='';$('del').hidden=!v;$('del').textContent='Borrar';$('save').textContent=q?'Guardar y siguiente':'Guardar';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
 const noDb=()=>'Los vídeos aún no han cargado. Comprueba la conexión y prueba otra vez.';
 $('f').onsubmit=async e=>{e.preventDefault();const err=t=>$('ferr').textContent=t;err('');
  const raw=($('url').value.match(/https?:\/\/\S+/)||[''])[0].replace(/^http:/,'https:'),url=edit?edit.url:clean(raw);
- if(!okUrl(url))return err('Pega un enlace de TikTok, YouTube, Instagram, Twitch, Medal, Streamable o X.');
+ const file=$('vf').files[0];if(file&&!/^video\//.test(file.type))return err('Ese archivo no es un vídeo.');if(file&&file.size>30e6)return err('El vídeo pesa más de 30 MB. Recórtalo o usa el enlace.');
+ if(url?!okUrl(url):!file&&!edit?.file)return err('Sube el vídeo o pega un enlace de TikTok, YouTube, Instagram, Twitch, Medal, Streamable o X.');
  if(!$('punto').value)return err('Elige el mapa y el punto.');
  if(!db||!ready)return err(noDb());
- const id=edit?edit.id:vid(url);if(!edit&&V.some(v=>v.id==id))return err('Ese vídeo ya está guardado. Búscalo para editarlo.');
- $('save').disabled=true;
- try{const d={url,map:$('mapa').value,site:$('punto').value,side:$('lado').value,title:$('nom').value.trim(),note:$('nota').value.trim(),at:edit?.at||Date.now()};
-  await db.doc('videos/'+id).set(d);V=[...V.filter(v=>v.id!=id),{...d,id}].sort((a,b)=>b.at-a.at);
-  const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){err(why(x))}
+ const id=edit?edit.id:url?vid(url):'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(!edit&&V.some(v=>v.id==id))return err('Ese vídeo ya está guardado. Búscalo para editarlo.');
+ $('save').disabled=true;const fresh=[],ed=V.find(v=>v.id==id);
+ try{let up=ed?.file?{file:ed.file,fid:ed.fid,mime:ed.mime}:{};
+  if(file){const fid=Date.now().toString(36)+Math.random().toString(36).slice(2,10),n=Math.ceil(file.size/9e5);for(let i=0;i<n;i++){$('save').textContent=`Subiendo ${Math.round(i/n*100)} %`;const p='archivos/'+fid+'_'+i;fresh.push(p);await db.putPart(p,new Uint8Array(await file.slice(i*9e5,(i+1)*9e5).arrayBuffer()))}up={file:n,fid,mime:file.type}}
+  const d={url,map:$('mapa').value,site:$('punto').value,side:$('lado').value,title:$('nom').value.trim(),note:$('nota').value.trim(),at:edit?.at||Date.now(),...up};
+  await db.doc('videos/'+id).set(d);if(file&&ed?.file)drop(ed);V=[...V.filter(v=>v.id!=id),{...d,id}].sort((a,b)=>b.at-a.at);
+  const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){err(why(x));$('save').textContent='Guardar';fresh.forEach(p=>db.doc(p).delete().catch(()=>{}))}
  $('save').disabled=false};
+const drop=v=>{for(let i=0;i<v.file;i++)db.doc('archivos/'+v.fid+'_'+i).delete().catch(()=>{});caches?.open('r6-videos').then(c=>c.delete('./video/'+v.fid)).catch(()=>{})};
 $('del').onclick=async()=>{if($('del').textContent=='Borrar'){$('del').textContent='¿Seguro? Borrar para todos';return}
- try{await db.doc('videos/'+edit.id).delete();V=V.filter(v=>v.id!=edit.id);const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){$('ferr').textContent=why(x)}};
+ try{await db.doc('videos/'+edit.id).delete();if(edit.file)drop(edit);V=V.filter(v=>v.id!=edit.id);const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){$('ferr').textContent=why(x)}};
 const has=(t,w)=>(' '+t.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+norm(w).replace(/[^a-z0-9]+/g,' ').trim()+' ');
 const STOP=/^(sala|de|del|la|los|las|el|a|area|zona|oficina|principal|entrada|room|office|hall|main)$/;
 const score=(t,s)=>(sname(s)+'/'+s.name+'/'+s.en).split('/').reduce((n,r)=>n+(!r.trim()?0:has(t,r)?3:norm(r).split(/[^a-z0-9]+/).some(w=>w&&!STOP.test(w)&&has(t,w))?1:0),s.floor=='B'&&/\b(sotano|basement)\b/.test(t)?3:0);
@@ -196,10 +206,19 @@ const embed=async u=>{const y=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{1
  if(!/tiktok\.com/.test(u))return'';let id=(u.match(/\/(?:video|photo)\/(\d{8,})/)||[])[1];
  if(!id){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const j=await(await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(u),{signal:c.signal})).json();id=j.embed_product_id||(j.html?.match(/(?:data-video-id="|player\/v1\/)(\d{8,})/)||[])[1]}catch{}clearTimeout(t)}
  return/^\d{8,}$/.test(id||'')?'https://www.tiktok.com/player/v1/'+id+'?autoplay=1&loop=1&rel=0':''};
-let playing=null;
-const play=async v=>{playing=v.id;$('pt').textContent=v.title||'Vídeo';$('pn').textContent=v.note||'';$('po').href=v.url;$('pf').hidden=true;$('pm').textContent='Cargando el vídeo…';$('pl').showModal();
- const e=await embed(v.url);if(playing!==v.id)return;$('pm').textContent=e?'':'Este vídeo no se puede ver aquí dentro. Pulsa «Abrir fuera».';if(e){$('pf').src=e;$('pf').hidden=false}};
-$('pl').addEventListener('close',()=>{playing=null;$('pf').src='about:blank'});
+const mem={};
+const getFile=async v=>{if(mem[v.fid])return mem[v.fid];let c=null,b=null;const key='./video/'+v.fid;try{c=await caches.open('r6-videos');b=await(await c.match(key))?.blob()}catch{}
+ if(!b){const parts=[];for(let i=0;i<v.file;i++)parts.push(await db.getPart('archivos/'+v.fid+'_'+i));b=new Blob(parts,{type:v.mime||'video/mp4'});try{await c?.put(key,new Response(b,{headers:{'content-type':b.type}}))}catch{}}
+ return mem[v.fid]=URL.createObjectURL(b)};
+const el=(n,p)=>Object.assign(document.createElement(n),p);
+const mount=async(box,v,auto)=>{const tag=box.tag={},live=()=>box.tag===tag;box.replaceChildren(el('p',{textContent:'Cargando el vídeo…'}));
+ if(v.file){try{const src=await getFile(v);if(live())box.replaceChildren(el('video',{src,controls:true,playsInline:true,loop:true,preload:'metadata',autoplay:!!auto}))}catch{if(live())box.replaceChildren(el('p',{textContent:'No se ha podido cargar el vídeo. Comprueba la conexión y vuelve a entrar.'}))}return}
+ let e=await embed(v.url);if(!live())return;
+ if(e){if(!auto)e=e.replace('autoplay=1','autoplay=0');const f=el('iframe',{title:v.title||'Vídeo de la strat',allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,src:e});box.replaceChildren(f);return}
+ const n=[el('p',{textContent:/tiktok/.test(v.url)?'Este enlace corto de TikTok no se puede ver aquí. Pulsa «Editar» y sube el vídeo para verlo dentro.':'Este vídeo no se puede ver aquí. Pulsa «Editar» y sube el archivo para verlo dentro.'})];
+ if(okUrl(v.url))n.push(el('a',{className:'btn hot',target:'_blank',rel:'noopener',href:v.url,textContent:'Abrir fuera'}));box.replaceChildren(...n)};
+const play=v=>{$('pt').textContent=v.title||'Vídeo';$('pn').textContent=v.note||'';$('po').hidden=!okUrl(v.url);if(okUrl(v.url))$('po').href=v.url;$('pl').showModal();mount($('pm'),v,true)};
+$('pl').addEventListener('close',()=>{$('pm').tag=null;$('pm').replaceChildren()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-play]'),v=b&&V.find(v=>v.id==b.dataset.play);if(v)play(v)});
 // Código del grupo: ?g=… la primera vez, luego se recuerda en el móvil
 let code='';try{const q=new URLSearchParams(location.search).get('g');if(q)localStorage.g=q.trim().toLowerCase();code=localStorage.g||''}catch{}
@@ -217,7 +236,9 @@ const connect=async()=>{const{firebaseConfig:c}=await import('./config.js');if(!
  if(c.emulador)F.connectFirestoreEmulator(fs,'127.0.0.1',c.emulador);
  // Sin cobertura, Firestore guarda en el móvil y lo envía al volver la conexión
  const w=p=>Promise.race([p,new Promise(r=>setTimeout(r,5000))]),base='grupos/'+code+'/';
- return{doc:p=>{const d=F.doc(fs,base+p);return{set:x=>w(F.setDoc(d,x)),delete:()=>w(F.deleteDoc(d))}},collection:n=>({onSnapshot:(f,e)=>F.onSnapshot(F.collection(fs,base+n),f,e)})}};
+ return{doc:p=>{const d=F.doc(fs,base+p);return{set:x=>w(F.setDoc(d,x)),delete:()=>w(F.deleteDoc(d))}},
+  putPart:(p,b)=>Promise.race([F.setDoc(F.doc(fs,base+p),{b:F.Bytes.fromUint8Array(b)}),new Promise((_,x)=>setTimeout(()=>x(Error('lento')),90000))]),
+  getPart:async p=>{const s=await F.getDoc(F.doc(fs,base+p));if(!s.exists())throw Error('falta');return s.data().b.toUint8Array()},collection:n=>({onSnapshot:(f,e)=>F.onSnapshot(F.collection(fs,base+n),f,e)})}};
 (async()=>{const slow=setTimeout(()=>{if(!ready&&code)say('Está tardando. Comprueba la conexión.',true)},10000);
  if(!code){clearTimeout(slow);say('Falta el código del grupo.',true);return ask()}
  try{db=await connect()}catch(x){clearTimeout(slow);say(x.message=='config'?'Falta configurar Firebase: pega tus datos en config.js.':'No se ha podido conectar. Comprueba la conexión y recarga.',true);return}
