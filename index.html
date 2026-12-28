@@ -4,7 +4,7 @@
 <title>ROAD TO CHAMPION</title>
 <meta name="theme-color" content="#1b1a1d">
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-title" content="Strats R6">
+<meta name="apple-mobile-web-app-title" content="ROAD TO CHAMPION">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" href="icono-192.png">
@@ -29,7 +29,7 @@ input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:4px}
 #status{max-width:1240px;margin:auto;padding:0 max(16px,3vw);color:var(--soft)}#status.bad{color:var(--hot)}
 </style>
-<header><h1 id="title">Strats de Siege</h1>
+<header><h1 id="title">ROAD TO CHAMPION</h1>
 <div class="row"><button id="back" hidden>Todos los mapas</button><button id="imp">Importar chat</button><button id="add" class="hot">Añadir vídeo</button></div></header>
 <p id="status" role="status">Cargando los vídeos…</p>
 <style>
@@ -125,7 +125,7 @@ const card=(v,where)=>{const m=byMap(v.map),s=m?.sites.find(s=>s.id==v.site);
 const draw=()=>{
  const h=location.hash.slice(1),m=byMap(h),isIn=h=='sin-clasificar';
  $('back').hidden=!m&&!isIn;$('home').hidden=!!m||isIn;$('map').hidden=!m&&!isIn;
- $('title').textContent=m?m.name:isIn?'Sin clasificar':'Strats de Siege';
+ $('title').textContent=m?m.name:isIn?'Sin clasificar':'ROAD TO CHAMPION';
  if(cur!==h){cur=h;site=m?m.sites[0].id:'';if(m){const w=m.sites.find(s=>V.some(v=>v.site==s.id));if(w)site=w.id}scrollTo(0,0)}
  $('sites').hidden=$('sides').hidden=isIn;
  if(isIn){const l=inb();$('vids').innerHTML=l.map(v=>card(v,1)).join('')||'<p class="empty">Todo clasificado. No queda ningún vídeo pendiente.</p>';return}
@@ -205,7 +205,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-play]'),v=
 let code='';try{const q=new URLSearchParams(location.search).get('g');if(q)localStorage.g=q.trim().toLowerCase();code=localStorage.g||''}catch{}
 const ask=m=>{$('cerr').textContent=m||'';$('cc').value=code;if(!$('cd').open)$('cd').showModal()};
 $('cf').onsubmit=e=>{e.preventDefault();const c=$('cc').value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(c))return $('cerr').textContent='Ese código no tiene buena pinta. Cópialo entero.';try{localStorage.g=c}catch{}location.href=location.pathname+'?g='+c};
-$('inv').onclick=async()=>{const url=location.origin+location.pathname+'?g='+encodeURIComponent(code);try{if(navigator.share)await navigator.share({title:'Strats de Siege',text:'Código del grupo: '+code,url});else{await navigator.clipboard.writeText(url);$('fmsg').textContent='Enlace copiado.'}}catch(x){if(x.name!='AbortError')$('fmsg').textContent=url}};
+$('inv').onclick=async()=>{const url=location.origin+location.pathname+'?g='+encodeURIComponent(code);try{if(navigator.share)await navigator.share({title:'ROAD TO CHAMPION',text:'Código del grupo: '+code,url});else{await navigator.clipboard.writeText(url);$('fmsg').textContent='Enlace copiado.'}}catch(x){if(x.name!='AbortError')$('fmsg').textContent=url}};
 let ins=null;const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins=e;$('inst').hidden=false});if(!app&&/iPhone|iPad/.test(navigator.userAgent))$('inst').hidden=false;
 $('inst').onclick=async()=>{if(ins){ins.prompt();ins=null;$('inst').hidden=true}else $('fmsg').textContent='En Safari: botón Compartir y luego «Añadir a pantalla de inicio». Al abrirla te pedirá el código: '+code};
