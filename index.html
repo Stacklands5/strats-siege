@@ -36,6 +36,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 #home{display:grid;gap:14px}
 #maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:8px}
 .map{position:relative;overflow:hidden;height:112px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;color:#fff;border-radius:6px}
+.map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.map.foto img{opacity:1}.map.foto svg{display:none}.map.foto::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(#000a,#0003 45%,#000b)}.map.foto b,.map.foto span{z-index:2;text-shadow:0 1px 4px #000}
 .map b{overflow-wrap:break-word;font:800 23px/1 "Saira Condensed",Impact,sans-serif;position:relative}.map span{position:relative;font-size:14px}
 .map svg{position:absolute;right:-12px;bottom:-16px;width:104px;height:104px;fill:#fff;opacity:.24}
 #inbox{width:100%;justify-content:space-between;background:var(--ink);color:var(--on);text-align:left}
@@ -117,7 +118,10 @@ try{side=localStorage.side||''}catch{}
 const cnt=n=>n+(n==1?' vídeo':' vídeos');
 const byMap=i=>M.find(m=>m.id==i),sname=s=>N[s.id]||s.name,inb=()=>V.filter(v=>!v.site);
 const say=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'bad':'';$('status').hidden=!t};
-const why=e=>/perm|denied|forbid|allow/i.test((e?.code||'')+(e?.message||e))?'No tienes permiso para guardar. Revisa el código del grupo.':'No se ha podido guardar. Comprueba la conexión y prueba otra vez.';
+const why=e=>{const c=e?.code||e?.name||'';if(/permission-denied/.test(c))return'Firebase no da permiso para guardar ('+(e.paso||'datos')+'). Revisa las reglas.';
+ if(/NotReadable|NotFound|Security|NotAllowed/.test(c))return'El móvil ya no deja leer ese archivo. Vuelve a elegir el vídeo y pulsa Guardar.';
+ if(/resource-exhausted|Quota/i.test(c))return'Se ha llenado el espacio gratuito o el límite de hoy ('+c+').';
+ return'No se ha podido guardar. Comprueba la conexión y prueba otra vez. ('+(e?.paso?e.paso+': ':'')+(c||e?.message||'error')+')'};
 const okUrl=u=>/^https:\/\/([\w-]+\.)*(tiktok\.com|youtube\.com|youtu\.be|instagram\.com|streamable\.com|medal\.tv|twitch\.tv|x\.com|twitter\.com)\//i.test(u);
 const clean=u=>{try{const x=new URL(u);x.hash='';if(!/youtube/.test(x.host))x.search='';return x.href}catch{return u}};
 const vid=u=>'v'+u.replace(/^https:\/\/(www\.)?/,'').replace(/[^\w]+/g,'_').slice(-90);
@@ -127,6 +131,9 @@ const card=(v,where)=>{const m=byMap(v.map),s=m?.sites.find(s=>s.id==v.site);
 // Solo se repinta si algo cambia, para no cortar un vídeo que se está viendo
 let last='';const paint=(h,l=[])=>{const k=h+l.map(v=>v.url+(v.fid||''));if(k===last)return;last=k;seen.disconnect();$('vids').innerHTML=h;document.querySelectorAll('#vids .media').forEach(e=>seen.observe(e))};
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const v=V.find(v=>v.id==e.target.dataset.m);if(v)mount(e.target,v)}),{rootMargin:'150px'});
+// Fotos: mapas/<nombre>.jpg. Si falta una, se queda el dibujo
+const F={bank:'banco',border:'frontera',calypso:'calypso',chalet:'chalet',clubhouse:'club',coastline:'litoral',consulate:'consulado',fortress:'fortaleza',kafe:'cafe',kanal:'canal',lair:'guarida',nighthaven:'nighthaven',oregon:'oregon',outback:'outback',villa:'villa'},nofoto=new Set(),sifoto=new Set();
+for(const ev of['load','error'])document.addEventListener(ev,e=>{const i=e.target.dataset?.foto;if(!i)return;if(ev=='load'){sifoto.add(i);e.target.parentNode.classList.add('foto')}else{nofoto.add(i);e.target.remove()}},true);
 const draw=()=>{
  const h=location.hash.slice(1),m=byMap(h),isIn=h=='sin-clasificar';
  $('back').hidden=!m&&!isIn;$('home').hidden=!!m||isIn;$('map').hidden=!m&&!isIn;
@@ -142,7 +149,7 @@ const draw=()=>{
  const q=norm($('q').value.trim()),p=inb().length;
  $('inbox').hidden=!p||!!q;$('inbox').innerHTML=`<span>${p} sin clasificar</span><span>Ordenarlos</span>`;
  const hit=M.filter(m=>!q||m.al.some(a=>a.includes(q))||m.sites.some(s=>norm(sname(s)+' '+s.en).includes(q)));
- $('maps').innerHTML=hit.map(m=>`<button class="map" data-map="${m.id}" style="background:${m.color}"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${m.d}"/></svg><b>${m.name}</b><span>${cnt(V.filter(v=>v.map==m.id&&v.site).length)}</span></button>`).join('');
+ $('maps').innerHTML=hit.map(m=>`<button class="map${sifoto.has(m.id)?' foto':''}" data-map="${m.id}" style="background:${m.color}"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${m.d}"/></svg>${F[m.id]&&!nofoto.has(m.id)?`<img alt="" data-foto="${m.id}" src="mapas/${F[m.id]}.jpg">`:''}<b>${m.name}</b><span>${cnt(V.filter(v=>v.map==m.id&&v.site).length)}</span></button>`).join('');
  const f=q?V.filter(v=>norm(v.title+' '+v.note).includes(q)):[];
  $('found').hidden=!q;$('found').innerHTML=f.map(v=>card(v,1)).join('')||(hit.length?'':'<p class="empty">Nada coincide con esa búsqueda.</p>');
 };
@@ -156,6 +163,7 @@ const open=(v,q)=>{edit=v||null;queue=!!q;const x=v||{map:byMap(cur)?cur:'',site
  $('vf').value='';$('vh').textContent=v?.file?'Ya tiene un vídeo subido. Si eliges otro, lo cambia.':'En TikTok: Compartir → Guardar vídeo. Luego elígelo aquí. Máximo 30 MB.';
  $('ferr').textContent='';$('del').hidden=!v;$('del').textContent='Borrar';$('save').textContent=q?'Guardar y siguiente':'Guardar';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
 const noDb=()=>'Los vídeos aún no han cargado. Comprueba la conexión y prueba otra vez.';
+let pick=null;$('vf').onchange=()=>{const f=$('vf').files[0];pick=f&&f.size<=30e6?{f,data:f.arrayBuffer()}:null;if(!pick)return;const me=pick;$('ferr').textContent='';$('vh').textContent='Preparando el vídeo…';me.data.then(()=>{if(pick===me)$('vh').textContent='Vídeo listo: '+(f.size/1e6).toFixed(1)+' MB.'},x=>{if(pick===me){$('vh').textContent='';$('ferr').textContent=why(x)}})};
 $('f').onsubmit=async e=>{e.preventDefault();const err=t=>$('ferr').textContent=t;err('');
  const raw=($('url').value.match(/https?:\/\/\S+/)||[''])[0].replace(/^http:/,'https:'),url=edit?edit.url:clean(raw);
  const file=$('vf').files[0];if(file&&!/^video\//.test(file.type))return err('Ese archivo no es un vídeo.');if(file&&file.size>30e6)return err('El vídeo pesa más de 30 MB. Recórtalo o usa el enlace.');
@@ -165,7 +173,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const err=t=>$('ferr').textContent=
  const id=edit?edit.id:url?vid(url):'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(!edit&&V.some(v=>v.id==id))return err('Ese vídeo ya está guardado. Búscalo para editarlo.');
  $('save').disabled=true;const fresh=[],ed=V.find(v=>v.id==id);
  try{let up=ed?.file?{file:ed.file,fid:ed.fid,mime:ed.mime}:{};
-  if(file){const fid=Date.now().toString(36)+Math.random().toString(36).slice(2,10),n=Math.ceil(file.size/9e5);for(let i=0;i<n;i++){$('save').textContent=`Subiendo ${Math.round(i/n*100)} %`;const p='archivos/'+fid+'_'+i;fresh.push(p);await db.putPart(p,new Uint8Array(await file.slice(i*9e5,(i+1)*9e5).arrayBuffer()))}up={file:n,fid,mime:file.type}}
+  if(file){const all=await(pick?.f===file?pick.data:file.arrayBuffer());const fid=Date.now().toString(36)+Math.random().toString(36).slice(2,10),n=Math.ceil(file.size/9e5);for(let i=0;i<n;i++){$('save').textContent=`Subiendo ${Math.round(i/n*100)} %`;const p='archivos/'+fid+'_'+i;fresh.push(p);try{await db.putPart(p,new Uint8Array(all.slice(i*9e5,(i+1)*9e5)))}catch(x){throw Object.assign(Error(x.message),{code:x.code||x.name,paso:'vídeo, trozo '+(i+1)+' de '+n})}}up={file:n,fid,mime:file.type}}
   const d={url,map:$('mapa').value,site:$('punto').value,side:$('lado').value,title:$('nom').value.trim(),note:$('nota').value.trim(),at:edit?.at||Date.now(),...up};
   await db.doc('videos/'+id).set(d);if(file&&ed?.file)drop(ed);V=[...V.filter(v=>v.id!=id),{...d,id}].sort((a,b)=>b.at-a.at);
   const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){err(why(x));$('save').textContent='Guardar';fresh.forEach(p=>db.doc(p).delete().catch(()=>{}))}
