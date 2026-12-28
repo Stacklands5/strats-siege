@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Strats de Siege</title>
+<meta name="theme-color" content="#1b1a1d">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Strats R6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1a1d;--up:#29282d;--line:#48464e;--ink:#f6f4f1;--soft:#bdb9c2;--hot:#ff6a4d;--on:#1b1a1d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:16px max(16px,3vw)}
+h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:24px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:0;border-radius:6px;padding:8px 16px;background:var(--up);color:var(--ink);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.hot{background:var(--hot);color:var(--on)}
+input,select,textarea{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:4px}
+#status{max-width:1240px;margin:auto;padding:0 max(16px,3vw);color:var(--soft)}#status.bad{color:var(--hot)}
+</style>
+<header><h1 id="title">Strats de Siege</h1>
+<div class="row"><button id="back" hidden>Todos los mapas</button><button id="imp">Importar chat</button><button id="add" class="hot">Añadir vídeo</button></div></header>
+<p id="status" role="status">Cargando los vídeos…</p>
+<style>
+#home{display:grid;gap:14px}
+#maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:8px}
+.map{position:relative;overflow:hidden;height:112px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;color:#fff;border-radius:6px}
+.map b{overflow-wrap:break-word;font:800 23px/1 "Saira Condensed",Impact,sans-serif;position:relative}.map span{position:relative;font-size:14px}
+.map svg{position:absolute;right:-12px;bottom:-16px;width:104px;height:104px;fill:#fff;opacity:.24}
+#inbox{width:100%;justify-content:space-between;background:var(--ink);color:var(--on);text-align:left}
+#sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:8px;margin:12px 0}
+#sites button{flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-height:84px;line-height:1.2;padding:10px 12px}
+#sites button[aria-pressed=true],#sides button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#sites small{font-weight:400;font-size:13px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin-top:14px}
+.vid{background:var(--up);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.vid h3{font-size:22px;overflow-wrap:anywhere}.vid p{overflow-wrap:anywhere}.vid .btn{flex:1}.vid button{background:var(--line)}.vid .hot{background:var(--hot);flex:1}
+.empty{padding:28px 0;color:var(--soft);max-width:60ch}
+</style>
+<main>
+<section id="home">
+<input id="q" type="search" placeholder="Buscar mapa, sala o strat" aria-label="Buscar mapa, sala o strat">
+<button id="inbox" hidden></button><div id="maps"></div><div id="found" class="list" hidden></div>
+</section>
+<section id="map" hidden>
+<div id="sites"></div>
+<div class="row" id="sides"><button data-s="">Todo</button><button data-s="def">Defensa</button><button data-s="atk">Ataque</button><button id="ren">Renombrar punto</button></div>
+<div id="vids" class="list"></div>
+</section>
+</main>
+<footer class="row"><button id="inst" hidden>Instalar en el móvil</button><button id="inv">Invitar a un amigo</button><p id="fmsg" class="soft" role="status"></p></footer>
+<style>footer{max-width:1240px;margin:auto;padding:8px max(16px,3vw) 24px}#pl{padding:12px;width:min(420px,calc(100vw - 16px));max-height:96dvh}#pf{display:block;width:100%;height:min(68dvh,740px);border:0;border-radius:6px;background:#000;margin:10px 0}#pn{overflow-wrap:anywhere;margin-bottom:10px}#pl .btn{flex:1}</style>
+<dialog id="pl" aria-labelledby="pt"><h2 id="pt"></h2><p id="pm" class="soft" role="status"></p><iframe id="pf" title="Vídeo de la strat" allow="autoplay; fullscreen; encrypted-media" allowfullscreen hidden></iframe><p id="pn"></p><div class="row"><a id="po" class="btn" target="_blank" rel="noopener">Abrir fuera</a><button class="hot" data-close>Cerrar</button></div></dialog>
+<dialog id="cd" aria-labelledby="ct"><h2 id="ct">Código del grupo</h2><form id="cf"><p class="soft">Lo pide solo la primera vez en cada móvil. Te lo pasa quien ha montado la app.</p><label>Código<input id="cc" autocomplete="off" autocapitalize="none" spellcheck="false"></label><p id="cerr" class="err" role="alert"></p><button class="hot">Entrar</button></form></dialog>
+<style>
+dialog{background:var(--up);color:var(--ink);border:0;border-radius:10px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#000a}form{display:grid;gap:12px;margin-top:12px}label{display:grid;gap:4px;font-weight:600}
+dialog button{background:var(--line)}dialog .hot{background:var(--hot)}.err{color:var(--hot)}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Añadir vídeo</h2>
+<form id="f"><label>Enlace<input id="url" inputmode="url" placeholder="https://vm.tiktok.com/…" autocomplete="off"></label>
+<a id="see" class="btn" target="_blank" rel="noopener" hidden>Ver el vídeo</a>
+<label>Mapa<select id="mapa"></select></label><label>Punto<select id="punto"></select></label>
+<label>Lado<select id="lado"><option value="">Sin indicar</option><option value="def">Defensa</option><option value="atk">Ataque</option></select></label>
+<label>Nombre de la strat<input id="nom" maxlength="140" placeholder="Ej.: rush por garaje con Ash" autocomplete="off"></label>
+<label>Notas (operadores, quién va dónde)<textarea id="nota" rows="3" maxlength="1000"></textarea></label>
+<p class="err" id="ferr" role="alert"></p>
+<div class="row"><button class="hot" id="save">Guardar</button><button type="button" data-close>Cancelar</button><button type="button" id="del" hidden>Borrar</button></div></form></dialog>
+<dialog id="idlg" aria-labelledby="it"><h2 id="it">Importar chat</h2>
+<form id="g"><p class="soft">Pega los mensajes o elige el .txt del chat exportado. Solo se guardan los enlaces de vídeo y el texto del mensaje que lleva cada uno; el resto del chat no sale de tu móvil.</p>
+<label>Mensajes o enlaces<textarea id="txt" rows="7"></textarea></label>
+<label>O el archivo .txt<input id="file" type="file" accept=".txt,text/plain"></label>
+<p id="ierr" role="alert"></p>
+<div class="row"><button class="hot" id="go">Sacar los vídeos</button><button type="button" data-close>Cerrar</button></div></form></dialog>
+<dialog id="rdlg" aria-labelledby="rt"><h2 id="rt">Renombrar punto</h2><form id="r"><label>Nombre<input id="rn" maxlength="80" autocomplete="off"></label><p class="err" id="rerr" role="alert"></p>
+<div class="row"><button class="hot">Guardar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// id, nombre, color, alias, dibujo, puntos "planta|nombre en español|nombre en inglés (para buscar e importar)"
+const M=[
+['bank','Banco','#2f7a5b','bank,banco','M50 8 92 32H8zM14 38h12v36H14zm20 0h12v36H34zm20 0h12v36H54zm20 0h12v36H74zM8 80h84v10H8z',['2F|Despacho del director / Sala ejecutiva|CEO Office / Executive Lounge','1F|Área abierta / Sala de personal|Open Area / Staff Room','1F|Oficina de efectivo / Archivo|Tellers\' Office / Archives','B|Sala CCTV de vigilancia / Taquillas|CCTV Room / Lockers']],
+['border','Frontera','#a8622a','border,frontera','M12 40h12v50H12zM24 46l70-26 4 11-70 26zM6 88h88v6H6z',['2F|Armarios de la armería / Archivo|Armory Lockers / Archives','1F|Taller / Sala de ventilación|Workshop / Ventilation Room','1F|Sala de inspección / Sala de suministros|Customs Inspection / Supply Room','1F|Cuarto de baño / Ventanillas|Bathroom / Tellers']],
+['calypso','Casino Calypso','#b0264c','calypso casino,casino','M50 6C70 34 92 44 92 62c0 20-26 24-36 8 0 12 4 18 10 22H34c6-4 10-10 10-22-10 16-36 12-36-8C8 44 30 34 50 6z',['2F|Sala de puros / Billar|Cigar Room / Pool','1F|Blackjack / Póker|Blackjack / Poker','1F|Bar / Apuestas|Bar / Betting','B|Sala CCTV / Control de la cámara|CCTV / Vault Checkpoint']],
+['chalet','Chalet','#3c6e9e','','M50 8 96 54H84v38H60V64H40v28H16V54H4z',['2F|Dormitorio principal / Oficina|Master Bedroom / Office','1F|Bar / Sala de juegos|Bar / Gaming Room','1F|Comedor / Cocina|Dining Room / Kitchen','B|Bodega / Garaje de motos de nieve|Wine Cellar / Snowmobile Garage']],
+['clubhouse','Club','#7c3a2c','clubhouse,club,club house','M50 6a44 44 0 100 88 44 44 0 000-88zm0 12a32 32 0 110 64 32 32 0 010-64zm-4 4h8v24l20-14 5 7-22 13 22 13-5 7-20-14v24h-8V58L26 72l-5-7 22-13-22-13 5-7 20 14z',['2F|Gimnasio / Habitación|Gym / Bedroom','2F|Sala CCTV de vigilancia / Sala del dinero|CCTV Room / Cash Room','1F|Bar / Sala de inversiones|Bar / Stock Room','B|Capilla / Sala del arsenal|Church / Arsenal Room']],
+['coastline','Litoral','#c2457f','coastline,costa','M50 12a26 26 0 0126 26H24a26 26 0 0126-26zM4 48h92v8H4zm8 16h76v8H12zm12 16h52v8H24z',['2F|Teatro / Ático|Theater / Penthouse','2F|Sala de cachimbas / Sala de billar|Hookah Lounge / Billiards Room','1F|Bar azul / Bar del amanecer|Blue Bar / Sunrise Bar','1F|Cocina / Entrada de servicio|Kitchen / Service Entrance']],
+['consulate','Consulado','#4a5bab','consulate,consulado','M18 6h8v88h-8zM30 12c20-10 34 12 60 0v44c-26 12-40-10-60 0z',['2F|Sala de reuniones / Oficina del cónsul|Meeting Room / Consul Office','1F|Sala del piano / Sala de exposiciones|Piano Room / Exposition Room','1F|Ventanillas / Servidores|Tellers / Servers','B|Cafetería / Garaje|Cafeteria / Garage']],
+['fortress','La Fortaleza','#9a7420','fortress,fortaleza','M12 10h16v14h14V10h16v14h14V10h16v82H62V68a12 12 0 00-24 0v24H12z',['2F|Despacho del comandante / Baño|Commander\'s Office / Bathroom','2F|Dormitorio / Sala de juegos|Dormitory / Games Room','1F|Sala de espera / Cafetería|Waiting Room / Cafeteria','1F|Hammam / Sala de estar|Hammam / Sitting Room']],
+['kafe','Café Dostoyevsky','#75452f','kafe dostoyevsky,cafe,kafe,dostoyevsky','M10 34h62v10h8a14 14 0 010 30H70a30 30 0 01-60-10zm62 18v14h8a7 7 0 000-14zM26 8h7v18h-7zm20 0h7v18h-7zM6 90h80v6H6z',['3F|Sala de cócteles / Bar|Cocktail Lounge / Bar','2F|Zona de la chimenea / Zona de minería|Fireplace Hall / Mining Room','2F|Sala de lectura / Zona de la chimenea|Reading Room / Fireplace Hall','1F|Preparación de cocina / Obrador|Kitchen Service / Kitchen Cooking']],
+['kanal','Canal','#1f7480','kanal,canal','M46 20a9 9 0 118 0v10h16v9H54v41c14-2 24-10 28-22l-8 2 10-18 12 16-7-1c-6 24-22 35-39 35S17 81 11 57l-7 1 12-16 10 18-8-2c4 12 14 20 28 22V39H30v-9h16z',['2F|Sala del servidor / Sala del radar|Server Room / Radar Room','1F|Sala de seguridad / Oficina de mapas|Security Room / Map Room','1F|Sala de reuniones del guardacostas / Salón|Coast Guard Meeting Room / Lounge','B|Sala de suministros / Kayaks|Supply Room / Kayaks']],
+['lair','Guarida','#5d4a8c','lair,guarida','M50 4 90 27v46L50 96 10 73V27zm0 14L22 34v32l28 16 28-16V34zm0 16a16 16 0 110 32 16 16 0 010-32z',['2F|Despacho principal / Sala R6|Master Office / R6 Room','1F|Literas / Sala de informes|Bunks / Briefing','1F|Armería / Mantenimiento de armas|Armory / Weapon Maintenance','B|Laboratorio / Apoyo del laboratorio|Lab / Lab Support']],
+['nighthaven','Laboratorios de Nighthaven','#33527c','nighthaven labs,labs,laboratorio','M62 8a44 44 0 100 84A50 50 0 0162 8z',['2F|Centro de mando / Servidores|Command Center / Servers','1F|Cocina / Cafetería|Kitchen / Cafeteria','1F|Sala de control / Almacén|Control Room / Storage','B|Tanque / Montaje|Tank / Assembly']],
+['oregon','Oregón','#4b6b34','oregon','M50 4 72 34H62l20 26H68l22 26H56v10H44V86H10l22-26H18l20-26H28z',['2F|Cuarto de los niños / Entrada principal a los dormitorios|Kids\' Dorms / Dorms Main Hall','1F|Cocina / Comedor|Kitchen / Dining Hall','1F|Salón de reuniones / Cocina|Meeting Hall / Kitchen','B|Lavandería / Sala de suministros|Laundry Room / Supply Room']],
+['outback','Outback','#b5482a','','M70 10a14 14 0 110 28 14 14 0 010-28zM4 84l16-34h12l6-10h24l8 14h10l16 30z',['2F|Sala del piano / Lavandería|Piano Room / Laundry','2F|Sala de fiestas / Oficina|Party Room / Office','1F|Dormitorio verde / Dormitorio rojo|Green Bedroom / Red Bedroom','1F|Taller mecánico / Cocina|Mechanic Shop / Kitchen']],
+['villa','Villa','#8a5a78','','M8 92V44a20 20 0 0140 0v48H38V46a10 10 0 00-20 0v46zM54 92V44a20 20 0 0140 0v48H84V46a10 10 0 00-20 0v46zM4 10h94v10H4z',['2F|Sala de aviación / Sala de juegos|Aviator Room / Games Room','2F|Sala de trofeos / Sala de estatuas|Trophy Room / Statuary Room','1F|Comedor / Cocina|Dining Room / Kitchen','B|Almacén de arte / Oficina antigua|Art Storage / Old Office']],
+['otros','Otros mapas','#5a5860','','M20 40h16v16H20zm24 0h16v16H44zm24 0h16v16H68z',[]]
+].map(([id,name,color,al,d,s])=>({id,name,color,d,al:[name,...al.split(',')].map(norm).filter(Boolean),
+ sites:[...s.map((x,i)=>({id:id+'-'+i,floor:x.split('|')[0],name:x.split('|')[1],en:x.split('|')[2]})),{id:id+'-all',floor:'General',en:'',name:id=='otros'?'Todos los vídeos':'Todo el mapa'}]}));
+const FL={'3F':'3.ª planta','2F':'2.ª planta','1F':'Planta 1',B:'Sótano',General:'General'},SD={atk:'Ataque',def:'Defensa'};
+let V=[],N={},db=null,ready=false,cur=null,site='',side='',edit=null,queue=false,ren=null;
+try{side=localStorage.side||''}catch{}
+const cnt=n=>n+(n==1?' vídeo':' vídeos');
+const byMap=i=>M.find(m=>m.id==i),sname=s=>N[s.id]||s.name,inb=()=>V.filter(v=>!v.site);
+const say=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'bad':'';$('status').hidden=!t};
+const why=e=>/perm|denied|forbid|allow/i.test((e?.code||'')+(e?.message||e))?'No tienes permiso para guardar. Revisa el código del grupo.':'No se ha podido guardar. Comprueba la conexión y prueba otra vez.';
+const okUrl=u=>/^https:\/\/([\w-]+\.)*(tiktok\.com|youtube\.com|youtu\.be|instagram\.com|streamable\.com|medal\.tv|twitch\.tv|x\.com|twitter\.com)\//i.test(u);
+const clean=u=>{try{const x=new URL(u);x.hash='';if(!/youtube/.test(x.host))x.search='';return x.href}catch{return u}};
+const vid=u=>'v'+u.replace(/^https:\/\/(www\.)?/,'').replace(/[^\w]+/g,'_').slice(-90);
+const card=(v,where)=>{const m=byMap(v.map),s=m?.sites.find(s=>s.id==v.site);
+ const meta=[where&&m?m.name:'',where&&s?sname(s):'',SD[v.side]||''].filter(Boolean).join(' · ');
+ return `<article class="vid"><div><h3>${esc(v.title||'Vídeo sin nombre')}</h3>${meta?`<p class="soft">${esc(meta)}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div><div class="row">${okUrl(v.url)?`<button class="hot" data-play="${esc(v.id)}">Ver vídeo</button>`:''}<button data-edit="${esc(v.id)}">${v.site?'Editar':'Clasificar'}</button></div></article>`};
+const draw=()=>{
+ const h=location.hash.slice(1),m=byMap(h),isIn=h=='sin-clasificar';
+ $('back').hidden=!m&&!isIn;$('home').hidden=!!m||isIn;$('map').hidden=!m&&!isIn;
+ $('title').textContent=m?m.name:isIn?'Sin clasificar':'Strats de Siege';
+ if(cur!==h){cur=h;site=m?m.sites[0].id:'';if(m){const w=m.sites.find(s=>V.some(v=>v.site==s.id));if(w)site=w.id}scrollTo(0,0)}
+ $('sites').hidden=$('sides').hidden=isIn;
+ if(isIn){const l=inb();$('vids').innerHTML=l.map(v=>card(v,1)).join('')||'<p class="empty">Todo clasificado. No queda ningún vídeo pendiente.</p>';return}
+ if(m){
+  $('sites').innerHTML=m.sites.map(s=>`<button data-site="${s.id}" aria-pressed="${s.id==site}"><small>${FL[s.floor]}</small><span>${esc(sname(s))}</span><small>${cnt(V.filter(v=>v.site==s.id).length)}</small></button>`).join('');
+  document.querySelectorAll('#sides [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==side));
+  const all=V.filter(v=>v.site==site),l=all.filter(v=>!side||!v.side||v.side==side);
+  $('vids').innerHTML=l.map(v=>card(v)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay strats para este punto. Pulsa «Añadir vídeo» y pega el enlace.'}</p>`;return}
+ const q=norm($('q').value.trim()),p=inb().length;
+ $('inbox').hidden=!p||!!q;$('inbox').innerHTML=`<span>${p} sin clasificar</span><span>Ordenarlos</span>`;
+ const hit=M.filter(m=>!q||m.al.some(a=>a.includes(q))||m.sites.some(s=>norm(sname(s)+' '+s.en).includes(q)));
+ $('maps').innerHTML=hit.map(m=>`<button class="map" data-map="${m.id}" style="background:${m.color}"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${m.d}"/></svg><b>${m.name}</b><span>${cnt(V.filter(v=>v.map==m.id&&v.site).length)}</span></button>`).join('');
+ const f=q?V.filter(v=>norm(v.title+' '+v.note).includes(q)):[];
+ $('found').hidden=!q;$('found').innerHTML=f.map(v=>card(v,1)).join('')||(hit.length?'':'<p class="empty">Nada coincide con esa búsqueda.</p>');
+};
+const fillSites=(id,sel)=>{const m=byMap(id);$('punto').innerHTML='<option value="">Elige el punto</option>'+(m?m.sites.map(s=>`<option value="${s.id}">${esc(FL[s.floor]+': '+sname(s))}</option>`).join(''):'');$('punto').value=sel||'';$('punto').disabled=!m};
+$('mapa').innerHTML='<option value="">Elige el mapa</option>'+M.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+$('mapa').onchange=()=>fillSites($('mapa').value);
+const open=(v,q)=>{edit=v||null;queue=!!q;const x=v||{map:byMap(cur)?cur:'',site:byMap(cur)?site:'',side};
+ $('dt').textContent=q?`Clasificar (quedan ${inb().length})`:v?'Editar vídeo':'Añadir vídeo';
+ $('url').value=x.url||'';$('url').readOnly=!!v;$('see').hidden=!v||!okUrl(v.url);if(v)$('see').href=okUrl(v.url)?v.url:'#';
+ $('mapa').value=x.map||'';fillSites(x.map,x.site);$('lado').value=x.side||'';$('nom').value=x.title||'';$('nota').value=x.note||'';
+ $('ferr').textContent='';$('del').hidden=!v;$('del').textContent='Borrar';$('save').textContent=q?'Guardar y siguiente':'Guardar';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+const noDb=()=>'Los vídeos aún no han cargado. Comprueba la conexión y prueba otra vez.';
+$('f').onsubmit=async e=>{e.preventDefault();const err=t=>$('ferr').textContent=t;err('');
+ const raw=($('url').value.match(/https?:\/\/\S+/)||[''])[0].replace(/^http:/,'https:'),url=edit?edit.url:clean(raw);
+ if(!okUrl(url))return err('Pega un enlace de TikTok, YouTube, Instagram, Twitch, Medal, Streamable o X.');
+ if(!$('punto').value)return err('Elige el mapa y el punto.');
+ if(!db||!ready)return err(noDb());
+ const id=edit?edit.id:vid(url);if(!edit&&V.some(v=>v.id==id))return err('Ese vídeo ya está guardado. Búscalo para editarlo.');
+ $('save').disabled=true;
+ try{const d={url,map:$('mapa').value,site:$('punto').value,side:$('lado').value,title:$('nom').value.trim(),note:$('nota').value.trim(),at:edit?.at||Date.now()};
+  await db.doc('videos/'+id).set(d);V=[...V.filter(v=>v.id!=id),{...d,id}].sort((a,b)=>b.at-a.at);
+  const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){err(why(x))}
+ $('save').disabled=false};
+$('del').onclick=async()=>{if($('del').textContent=='Borrar'){$('del').textContent='¿Seguro? Borrar para todos';return}
+ try{await db.doc('videos/'+edit.id).delete();V=V.filter(v=>v.id!=edit.id);const nx=queue&&inb()[0];if(nx)open(nx,true);else $('dlg').close();draw()}catch(x){$('ferr').textContent=why(x)}};
+const has=(t,w)=>(' '+t.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+norm(w).replace(/[^a-z0-9]+/g,' ').trim()+' ');
+const STOP=/^(sala|de|del|la|los|las|el|a|area|zona|oficina|principal|entrada|room|office|hall|main)$/;
+const score=(t,s)=>(sname(s)+'/'+s.name+'/'+s.en).split('/').reduce((n,r)=>n+(!r.trim()?0:has(t,r)?3:norm(r).split(/[^a-z0-9]+/).some(w=>w&&!STOP.test(w)&&has(t,w))?1:0),s.floor=='B'&&/\b(sotano|basement)\b/.test(t)?3:0);
+const guess=t=>{t=norm(t);const ms=M.filter(m=>m.id!='otros'&&m.al.some(a=>has(t,a))),m=ms.length==1?ms[0]:null;let s='';
+ if(m){const sc=m.sites.filter(s=>s.floor!='General').map(s=>[score(t,s),s.id]).sort((a,b)=>b[0]-a[0]);if(sc[0][0]>sc[1][0])s=sc[0][1]}
+ const a=/\b(ataque|atacar|attack|atk)/.test(t),d=/\b(defensa|defender|defen[sc]e|def)\b/.test(t);return{map:m?m.id:'',site:s,side:a==d?'':a?'atk':'def'}};
+const parse=t=>{const re=/^[\u200e\u200f\s]*\[?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4},?\s[^\]\n]*?\d{1,2}:\d{2}[^\]\-–\n]*[\]\-–]\s*/,msgs=[],dated=t.split('\n').some(l=>re.test(l));
+ for(const l of t.split(/\r?\n/)){if(re.test(l))msgs.push(l.replace(re,'').replace(/^[^:\n]{1,60}:\s/,''));else if(dated&&msgs.length)msgs[msgs.length-1]+='\n'+l;else msgs.push(l)}
+ const out=new Map();for(const m of msgs){const us=m.match(/https?:\/\/[^\s<>"]+/g)||[],text=m.replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim().slice(0,140);
+  for(let u of us){u=clean(u.replace(/^http:/,'https:').replace(/[).,;]+$/,''));if(okUrl(u)&&!out.has(vid(u)))out.set(vid(u),{url:u,title:text,note:'',...guess(text)})}}return out};
+$('g').onsubmit=async e=>{e.preventDefault();const say=t=>$('ierr').textContent=t;if(!db||!ready)return say(noDb());
+ $('go').disabled=true;let ok=0;
+ try{const f=$('file').files[0],all=parse($('txt').value+'\n'+(f?await f.text():'')),nw=[...all].filter(([id])=>!V.some(v=>v.id==id));
+  if(!all.size)say('No hay enlaces de vídeo en ese texto. Si WhatsApp te ha dado un .zip, ábrelo y elige el .txt de dentro.');
+  else if(!nw.length)say('Esos vídeos ya estaban guardados.');
+  else{const t0=Date.now();for(const[id,d]of nw){for(let k=0;;k++){try{await db.doc('videos/'+id).set({...d,at:t0-ok});break}catch(x){if(k>2||/permiso/.test(why(x)))throw x;await new Promise(r=>setTimeout(r,1500*(k+1)))}}ok++;say(`Guardando ${ok} de ${nw.length}…`)}
+   $('txt').value='';$('file').value='';const s=nw.filter(([,d])=>d.site).length;say(`${ok} vídeos nuevos: ${s} colocados solos y ${ok-s} en «Sin clasificar».`)}
+ }catch(x){say(why(x)+(ok?` Se han guardado ${ok}; vuelve a importarlo y seguirá desde ahí.`:''))}$('go').disabled=false};
+$('ren').onclick=()=>{ren=byMap(cur)?.sites.find(s=>s.id==site);if(!ren)return;$('rn').value=sname(ren);$('rerr').textContent='';$('rdlg').showModal()};
+$('r').onsubmit=async e=>{e.preventDefault();const n=$('rn').value.trim();if(!n)return $('rerr').textContent='Escribe un nombre.';if(!db)return $('rerr').textContent=noDb();
+ try{await db.doc('names/'+ren.id).set({name:n});N[ren.id]=n;$('rdlg').close();draw()}catch(x){$('rerr').textContent=why(x)}};
+$('add').onclick=()=>open();$('imp').onclick=()=>{$('ierr').textContent='';$('idlg').showModal()};
+$('back').onclick=()=>{location.hash='mapas'};$('inbox').onclick=()=>{location.hash='sin-clasificar'};
+$('q').oninput=draw;addEventListener('hashchange',draw);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('close'in d)b.closest('dialog').close();else if(d.map)location.hash=d.map;else if(d.site){site=d.site;draw()}
+ else if('s'in d){side=d.s;try{localStorage.side=side}catch{}draw()}else if(d.edit){const v=V.find(v=>v.id==d.edit);if(v)open(v,!v.site)}});
+draw();
+// Reproductor: TikTok y YouTube dentro de la app; el resto se abre fuera
+const embed=async u=>{const y=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{11})/);if(y)return'https://www.youtube.com/embed/'+y[1]+'?autoplay=1&playsinline=1';
+ if(!/tiktok\.com/.test(u))return'';let id=(u.match(/\/(?:video|photo)\/(\d{8,})/)||[])[1];
+ if(!id){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const j=await(await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(u),{signal:c.signal})).json();id=j.embed_product_id||(j.html?.match(/(?:data-video-id="|player\/v1\/)(\d{8,})/)||[])[1]}catch{}clearTimeout(t)}
+ return/^\d{8,}$/.test(id||'')?'https://www.tiktok.com/player/v1/'+id+'?autoplay=1&loop=1&rel=0':''};
+let playing=null;
+const play=async v=>{playing=v.id;$('pt').textContent=v.title||'Vídeo';$('pn').textContent=v.note||'';$('po').href=v.url;$('pf').hidden=true;$('pm').textContent='Cargando el vídeo…';$('pl').showModal();
+ const e=await embed(v.url);if(playing!==v.id)return;$('pm').textContent=e?'':'Este vídeo no se puede ver aquí dentro. Pulsa «Abrir fuera».';if(e){$('pf').src=e;$('pf').hidden=false}};
+$('pl').addEventListener('close',()=>{playing=null;$('pf').src='about:blank'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]'),v=b&&V.find(v=>v.id==b.dataset.play);if(v)play(v)});
+// Código del grupo: ?g=… la primera vez, luego se recuerda en el móvil
+let code='';try{const q=new URLSearchParams(location.search).get('g');if(q)localStorage.g=q.trim().toLowerCase();code=localStorage.g||''}catch{}
+const ask=m=>{$('cerr').textContent=m||'';$('cc').value=code;if(!$('cd').open)$('cd').showModal()};
+$('cf').onsubmit=e=>{e.preventDefault();const c=$('cc').value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(c))return $('cerr').textContent='Ese código no tiene buena pinta. Cópialo entero.';try{localStorage.g=c}catch{}location.href=location.pathname+'?g='+c};
+$('inv').onclick=async()=>{const url=location.origin+location.pathname+'?g='+encodeURIComponent(code);try{if(navigator.share)await navigator.share({title:'Strats de Siege',text:'Código del grupo: '+code,url});else{await navigator.clipboard.writeText(url);$('fmsg').textContent='Enlace copiado.'}}catch(x){if(x.name!='AbortError')$('fmsg').textContent=url}};
+let ins=null;const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins=e;$('inst').hidden=false});if(!app&&/iPhone|iPad/.test(navigator.userAgent))$('inst').hidden=false;
+$('inst').onclick=async()=>{if(ins){ins.prompt();ins=null;$('inst').hidden=true}else $('fmsg').textContent='En Safari: botón Compartir y luego «Añadir a pantalla de inicio». Al abrirla te pedirá el código: '+code};
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const connect=async()=>{const{firebaseConfig:c}=await import('./config.js');if(!c?.projectId||/PEGA/.test(c.projectId))throw Error('config');
+ const[{initializeApp},F]=await Promise.all([import('./firebase-app.js'),import('./firebase-firestore.js')]);
+ const fs=F.initializeFirestore(initializeApp(c),{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+ if(c.emulador)F.connectFirestoreEmulator(fs,'127.0.0.1',c.emulador);
+ // Sin cobertura, Firestore guarda en el móvil y lo envía al volver la conexión
+ const w=p=>Promise.race([p,new Promise(r=>setTimeout(r,5000))]),base='grupos/'+code+'/';
+ return{doc:p=>{const d=F.doc(fs,base+p);return{set:x=>w(F.setDoc(d,x)),delete:()=>w(F.deleteDoc(d))}},collection:n=>({onSnapshot:(f,e)=>F.onSnapshot(F.collection(fs,base+n),f,e)})}};
+(async()=>{const slow=setTimeout(()=>{if(!ready&&code)say('Está tardando. Comprueba la conexión.',true)},10000);
+ if(!code){clearTimeout(slow);say('Falta el código del grupo.',true);return ask()}
+ try{db=await connect()}catch(x){clearTimeout(slow);say(x.message=='config'?'Falta configurar Firebase: pega tus datos en config.js.':'No se ha podido conectar. Comprueba la conexión y recarga.',true);return}
+ const bad=x=>{clearTimeout(slow);if(x?.code=='permission-denied'){say('El código no es correcto.',true);return ask('Ese código no abre ningún grupo. Revísalo.')}say('No se han podido cargar los vídeos. Recarga la página.',true)};
+ db.collection('videos').onSnapshot(s=>{V=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.at||0)-(a.at||0));if(!ready){ready=true;cur=null}clearTimeout(slow);
+  say(V.length?'':'Aún no hay vídeos. Empieza con «Importar chat» para sacar de golpe todos los enlaces del grupo.');draw()},bad);
+ db.collection('names').onSnapshot(s=>{N={};s.docs.forEach(d=>N[d.id]=d.data().name);draw()},()=>{});
+})();
+}
+</script></body></html>
