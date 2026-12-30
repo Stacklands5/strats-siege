@@ -47,22 +47,28 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin-top:14px}
 .vid{background:var(--up);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 .vid h3{font-size:22px;overflow-wrap:anywhere}.vid p{overflow-wrap:anywhere}.vid .btn{flex:1}.vid button{background:var(--line)}.vid .hot{background:var(--hot);flex:1}
-.media{display:grid;gap:10px;place-content:center;justify-items:stretch;text-align:center;min-height:96px;background:#111013;border-radius:6px;overflow:hidden;color:var(--soft)}.media p{padding:14px 14px 0}.media .btn{margin:0 14px 14px}.media iframe,.media video{display:block;width:100%;border:0;background:#000}.media iframe{aspect-ratio:9/16;min-height:578px}.media video{max-height:78dvh}.list.big{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.media{display:grid;gap:10px;place-content:center;justify-items:stretch;text-align:center;min-height:96px;background:#111013;border-radius:6px;overflow:hidden;color:var(--soft)}.vel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 8px 8px}.vid .vel button,.vel button{background:var(--line);padding:8px 4px}.vid .vel button[aria-pressed=true],.vel button[aria-pressed=true]{background:var(--ink);color:var(--on)}.media p{padding:14px 14px 0}.media .btn{margin:0 14px 14px}.media iframe,.media video{display:block;width:100%;border:0;background:#000}.media iframe{aspect-ratio:9/16;min-height:578px}.media video{max-height:78dvh}.list.big{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.tac{background:var(--up);border-radius:6px;overflow:hidden}.list.tacs{grid-template-columns:minmax(0,760px)}
+.tac h3{font-size:inherit;line-height:inherit}.tac .cab{width:100%;min-height:64px;padding:10px 14px;gap:12px;justify-content:flex-start;text-align:left;border-radius:6px}
+.cab:focus-visible{outline-offset:-3px}.cab .num{flex:none;width:30px;font:800 26px/1 "Saira Condensed",Impact,sans-serif;color:var(--hot)}
+.cab .txt{flex:1;display:grid;gap:3px}.cab .txt b{font:800 21px/1.1 "Saira Condensed",Impact,sans-serif;overflow-wrap:anywhere}.cab .txt span{font-size:14px;font-weight:400;line-height:1.3;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cab svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .15s}.cab[aria-expanded=true] svg{transform:rotate(180deg)}
+.cue{display:grid;gap:12px;padding:0 14px 14px}.cue .nota,.vid .nota,#pn{white-space:pre-line;overflow-wrap:anywhere}.cue .btn{flex:1}.cue .row button,.cue .vel button{background:var(--line)}.cue .vel button[aria-pressed=true]{background:var(--ink)}
 .empty{padding:28px 0;color:var(--soft);max-width:60ch}
 </style>
 <main>
 <section id="home">
 <input id="q" type="search" placeholder="Buscar mapa, sala o strat" aria-label="Buscar mapa, sala o strat">
-<button id="inbox" hidden></button><div id="maps"></div><div id="found" class="list" hidden></div>
+<div class="row"><button data-ord="m">Ordenar mapas</button></div><button id="inbox" hidden></button><div id="maps"></div><div id="found" class="list" hidden></div>
 </section>
 <section id="map" hidden>
 <div id="sites"></div>
-<div class="row" id="sides"><button data-s="">Todo</button><button data-s="def">Defensa</button><button data-s="atk">Ataque</button><button id="ren">Renombrar punto</button></div>
-<div id="vids" class="list big"></div>
+<div class="row" id="sides"><button data-s="">Todo</button><button data-s="def">Defensa</button><button data-s="atk">Ataque</button><button data-ord="p">Ordenar</button><button id="ren">Renombrar punto</button></div>
+<div id="vids" class="list tacs"></div>
 </section>
 </main>
 <footer class="row"><button id="inst" hidden>Instalar en el móvil</button><button id="inv">Invitar a un amigo</button><p id="fmsg" class="soft" role="status"></p></footer>
-<style>footer{max-width:1240px;margin:auto;padding:8px max(16px,3vw) 24px}#pl{padding:12px;width:min(420px,calc(100vw - 16px));max-height:96dvh}#pm{margin:10px 0}#pm iframe{height:min(68dvh,740px);min-height:0;aspect-ratio:auto}#pm video{max-height:66dvh}#pn{overflow-wrap:anywhere;margin-bottom:10px}#pl .btn{flex:1}</style>
+<style>.media:has(.ancho){grid-template-columns:100%;min-height:0}.media iframe.ancho,#pm iframe.ancho{aspect-ratio:16/9;min-height:0;height:auto}#corte[hidden]{display:none}#corte{display:grid;gap:6px}#corte .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#corte input{width:100%;min-width:0;box-sizing:border-box}footer{max-width:1240px;margin:auto;padding:8px max(16px,3vw) 24px}#pl{padding:12px;width:min(420px,calc(100vw - 16px));max-height:96dvh}#pm{margin:10px 0}#pm iframe{height:min(68dvh,740px);min-height:0;aspect-ratio:auto}#pm video{max-height:66dvh}#pn{overflow-wrap:anywhere;margin-bottom:10px}#pl .btn{flex:1}</style>
 <dialog id="pl" aria-labelledby="pt"><h2 id="pt"></h2><div id="pm" class="media"></div><p id="pn"></p><div class="row"><a id="po" class="btn" target="_blank" rel="noopener">Abrir fuera</a><button class="hot" data-close>Cerrar</button></div></dialog>
 <dialog id="cd" aria-labelledby="ct"><h2 id="ct">Código del grupo</h2><form id="cf"><p class="soft">Lo pide solo la primera vez en cada móvil. Te lo pasa quien ha montado la app.</p><label>Código<input id="cc" autocomplete="off" autocapitalize="none" spellcheck="false"></label><p id="cerr" class="err" role="alert"></p><button class="hot">Entrar</button></form></dialog>
 <style>
@@ -72,6 +78,7 @@ dialog button{background:var(--line)}dialog .hot{background:var(--hot)}.err{colo
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Añadir vídeo</h2>
 <form id="f"><label>Enlace<input id="url" inputmode="url" placeholder="https://vm.tiktok.com/…" autocomplete="off"></label>
+<div id="corte" hidden><div class="row"><label>Desde<input id="tde" placeholder="4:30" autocomplete="off"></label><label>Hasta<input id="tha" placeholder="5:15" autocomplete="off"></label></div><p class="soft">Minuto y segundo del trozo que quieres ver. Si lo dejas vacío, sale el vídeo entero.</p></div>
 <label>O sube el vídeo<input id="vf" type="file" accept="video/*"></label><p class="soft" id="vh">En TikTok: Compartir → Guardar vídeo. Luego elígelo aquí. Máximo 30 MB.</p>
 <a id="see" class="btn" target="_blank" rel="noopener" hidden>Ver el vídeo</a>
 <label>Mapa<select id="mapa"></select></label><label>Punto<select id="punto"></select></label>
@@ -86,6 +93,8 @@ dialog button{background:var(--line)}dialog .hot{background:var(--hot)}.err{colo
 <label>O el archivo .txt<input id="file" type="file" accept=".txt,text/plain"></label>
 <p id="ierr" role="alert"></p>
 <div class="row"><button class="hot" id="go">Sacar los vídeos</button><button type="button" data-close>Cerrar</button></div></form></dialog>
+<style>#odlg>.row{margin-top:16px}#odlg section{display:grid;gap:10px;margin-top:14px}.olis{list-style:none;margin:0;padding:0;display:grid;gap:6px}.olis li{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:6px;padding:4px 4px 4px 12px}.olis span{flex:1;overflow-wrap:anywhere;line-height:1.25}.olis button{width:44px;padding:0;flex:none}.olis button:disabled{opacity:.3}.olis svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5}</style>
+<dialog id="odlg" aria-labelledby="ot"><h2 id="ot">Ordenar</h2><div id="osec"></div><p id="oerr" class="err" role="alert"></p><div class="row"><button class="hot" data-close>Listo</button></div></dialog>
 <dialog id="rdlg" aria-labelledby="rt"><h2 id="rt">Renombrar punto</h2><form id="r"><label>Nombre<input id="rn" maxlength="80" autocomplete="off"></label><p class="err" id="rerr" role="alert"></p>
 <div class="row"><button class="hot">Guardar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
 <script>
@@ -115,6 +124,16 @@ const M=[
 const FL={'3F':'3.ª planta','2F':'2.ª planta','1F':'Planta 1',B:'Sótano',General:'General'},SD={atk:'Ataque',def:'Defensa'};
 let V=[],N={},db=null,ready=false,cur=null,site='',side='',edit=null,queue=false,ren=null;
 try{side=localStorage.side||''}catch{}
+// Orden: el tipo lo elige cada uno en su móvil; el orden a mano se guarda en Firebase y es el mismo para todo el grupo
+const OP={m:[['','Orden original'],['az','Alfabético'],['num','Más tácticas primero'],['new','Con vídeos más recientes'],['man','A mano']],s:[['','Por planta'],['az','Alfabético'],['num','Más tácticas primero'],['new','Con vídeos más recientes'],['man','A mano']],t:[['','Subidas antes primero'],['new','Subidas después primero'],['az','Alfabético'],['man','Por importancia (a mano)']]};
+let ord={};try{ord=JSON.parse(localStorage.orden||'{}')||{}}catch{}
+const oKey=k=>k=='m'?'orden-mapas':k=='s'?'orden-puntos-'+cur:'orden-tacticas-'+site;
+const oName=(k,x)=>k=='m'?x.name:k=='s'?sname(x):x.title||'Vídeo sin nombre';
+const oVids=(k,x)=>V.filter(v=>v.site&&(k=='m'?v.map:v.site)==x.id);
+const sorted=(k,l,mode=ord[k]||'')=>{l=k=='t'?[...l].sort((a,b)=>(a.at||0)-(b.at||0)):[...l];const last=x=>k!='t'&&(x.id=='otros'||x.floor=='General')?1:0;
+ if(mode=='man'){const o=Array.isArray(N[oKey(k)])?N[oKey(k)]:[],i=x=>{const n=o.indexOf(x.id);return n<0?1e6:n};return l.sort((a,b)=>i(a)-i(b))}
+ const f={az:(a,b)=>oName(k,a).localeCompare(oName(k,b),'es',{sensitivity:'base',numeric:true}),num:(a,b)=>oVids(k,b).length-oVids(k,a).length,new:k=='t'?(a,b)=>(b.at||0)-(a.at||0):(a,b)=>Math.max(0,...oVids(k,b).map(v=>v.at||0))-Math.max(0,...oVids(k,a).map(v=>v.at||0))}[mode];
+ return f?l.sort((a,b)=>last(a)-last(b)||f(a,b)):l};
 const cnt=n=>n+(n==1?' vídeo':' vídeos');
 const byMap=i=>M.find(m=>m.id==i),sname=s=>N[s.id]||s.name,inb=()=>V.filter(v=>!v.site);
 const say=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'bad':'';$('status').hidden=!t};
@@ -123,14 +142,25 @@ const why=e=>{const c=e?.code||e?.name||'';if(/permission-denied/.test(c))return
  if(/resource-exhausted|Quota/i.test(c))return'Se ha llenado el espacio gratuito o el límite de hoy ('+c+').';
  return'No se ha podido guardar. Comprueba la conexión y prueba otra vez. ('+(e?.paso?e.paso+': ':'')+(c||e?.message||'error')+')'};
 const okUrl=u=>/^https:\/\/([\w-]+\.)*(tiktok\.com|youtube\.com|youtu\.be|instagram\.com|streamable\.com|medal\.tv|twitch\.tv|x\.com|twitter\.com)\//i.test(u);
-const clean=u=>{try{const x=new URL(u);x.hash='';if(!/youtube/.test(x.host))x.search='';return x.href}catch{return u}};
+// YouTube: el trozo elegido se guarda en el propio enlace (&t=inicio&end=fin, en segundos)
+const isYt=u=>/^https:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(u);
+const ytId=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1];
+const secs=t=>{t=String(t||'').trim().toLowerCase();if(!t)return 0;if(/^\d+(:[0-5]?\d){1,2}$/.test(t))return t.split(':').reduce((a,b)=>a*60+ +b,0);const m=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):NaN};
+const hms=n=>{if(!n)return'';const h=n/3600|0,m=(n%3600)/60|0,s=String(n%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
+const cut=u=>{try{const q=new URL(u).searchParams;return[secs(q.get('t')||q.get('start'))||0,secs(q.get('end'))||0]}catch{return[0,0]}};
+const ytUrl=(u,a,b)=>{const id=ytId(u);if(!id)return u;const sh=/\/shorts\//.test(u);return(sh?'https://www.youtube.com/shorts/'+id:'https://www.youtube.com/watch?v='+id)+(a?(sh?'?':'&')+'t='+a:'')+(b?(sh&&!a?'?':'&')+'end='+b:'')};
+const clean=u=>{if(isYt(u)&&ytId(u))return ytUrl(u,...cut(u));try{const x=new URL(u);x.hash='';if(!/youtube/.test(x.host))x.search='';return x.href}catch{return u}};
 const vid=u=>'v'+u.replace(/^https:\/\/(www\.)?/,'').replace(/[^\w]+/g,'_').slice(-90);
 const card=(v,where)=>{const m=byMap(v.map),s=m?.sites.find(s=>s.id==v.site);
  const meta=[where&&m?m.name:'',where&&s?sname(s):'',SD[v.side]||''].filter(Boolean).join(' · ');
- return `<article class="vid"><div><h3>${esc(v.title||'Vídeo sin nombre')}</h3>${meta?`<p class="soft">${esc(meta)}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div>${where?'':`<div class="media" data-m="${esc(v.id)}"></div>`}<div class="row">${where&&(v.file||okUrl(v.url))?`<button class="hot" data-play="${esc(v.id)}">Ver vídeo</button>`:''}<button data-edit="${esc(v.id)}">${v.site?'Editar':'Clasificar'}</button></div></article>`};
+ return `<article class="vid"><div><h3>${esc(v.title||'Vídeo sin nombre')}</h3>${meta?`<p class="soft">${esc(meta)}</p>`:''}${v.note?`<p class="nota">${esc(v.note)}</p>`:''}</div><div class="row">${where&&(v.file||okUrl(v.url))?`<button class="hot" data-play="${esc(v.id)}">Ver vídeo</button>`:''}<button data-edit="${esc(v.id)}">${v.site?'Editar':'Clasificar'}</button></div></article>`};
+// Lista de tácticas de un punto: filas numeradas, solo una abierta a la vez. El vídeo se carga al abrir y se quita al cerrar
+const tac=(v,n)=>{const l1=(v.note||'').split('\n').map(x=>x.trim()).find(Boolean)||'',sub=[SD[v.side]||'',l1].filter(Boolean).join(' · ');
+ return `<article class="tac"><h3><button class="cab" data-tac="${esc(v.id)}" aria-expanded="false"><span class="num">${n}</span><span class="txt"><b>${esc(v.title||'Vídeo sin nombre')}</b>${sub?`<span>${esc(sub)}</span>`:''}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button></h3><div class="cue" hidden><div class="media"></div>${v.note?`<p class="nota">${esc(v.note)}</p>`:''}<div class="row"><button data-edit="${esc(v.id)}">Editar</button></div></div></article>`};
+let abierta='';const abrir=id=>{abierta=id;let hay=null;document.querySelectorAll('#vids .tac').forEach(a=>{const b=a.querySelector('.cab'),c=a.querySelector('.cue'),m=c.querySelector('.media'),on=b.dataset.tac===id,ya=!c.hidden;
+  b.setAttribute('aria-expanded',on);c.hidden=!on;if(on){hay=b;if(!ya){const v=V.find(v=>v.id==id);if(v)mount(m,v)}}else if(ya){m.tag=null;m.replaceChildren()}});return hay};
 // Solo se repinta si algo cambia, para no cortar un vídeo que se está viendo
-let last='';const paint=(h,l=[])=>{const k=h+l.map(v=>v.url+(v.fid||''));if(k===last)return;last=k;seen.disconnect();$('vids').innerHTML=h;document.querySelectorAll('#vids .media').forEach(e=>seen.observe(e))};
-const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;seen.unobserve(e.target);const v=V.find(v=>v.id==e.target.dataset.m);if(v)mount(e.target,v)}),{rootMargin:'150px'});
+let last='';const paint=(h,l=[])=>{const k=h+l.map(v=>v.url+(v.fid||''));if(k===last)return;last=k;$('vids').innerHTML=h;if(h)abrir(abierta)};
 // Fotos: mapas/<nombre>.jpg. Si falta una, se queda el dibujo
 const F={bank:'banco',border:'frontera',calypso:'calypso',chalet:'chalet',clubhouse:'club',coastline:'litoral',consulate:'consulado',fortress:'fortaleza',kafe:'cafe',kanal:'canal',lair:'guarida',nighthaven:'nighthaven',oregon:'oregon',outback:'outback',villa:'villa'},nofoto=new Set(),sifoto=new Set();
 for(const ev of['load','error'])document.addEventListener(ev,e=>{const i=e.target.dataset?.foto;if(!i)return;if(ev=='load'){sifoto.add(i);e.target.parentNode.classList.add('foto')}else{nofoto.add(i);e.target.remove()}},true);
@@ -138,17 +168,18 @@ const draw=()=>{
  const h=location.hash.slice(1),m=byMap(h),isIn=h=='sin-clasificar';
  $('back').hidden=!m&&!isIn;$('home').hidden=!!m||isIn;$('map').hidden=!m&&!isIn;
  $('title').textContent=m?m.name:isIn?'Sin clasificar':'ROAD TO CHAMPION';
- if(cur!==h){cur=h;site=m?m.sites[0].id:'';if(m){const w=m.sites.find(s=>V.some(v=>v.site==s.id));if(w)site=w.id}scrollTo(0,0)}
+ if(cur!==h){cur=h;abierta='';site=m?m.sites[0].id:'';if(m){const w=sorted('s',m.sites).find(s=>V.some(v=>v.site==s.id));if(w)site=w.id}scrollTo(0,0)}
  $('sites').hidden=$('sides').hidden=isIn;
  if(isIn){const l=inb();paint(l.map(v=>card(v,1)).join('')||'<p class="empty">Todo clasificado. No queda ningún vídeo pendiente.</p>');return}
  if(m){
-  $('sites').innerHTML=m.sites.map(s=>`<button data-site="${s.id}" aria-pressed="${s.id==site}"><small>${FL[s.floor]}</small><span>${esc(sname(s))}</span><small>${cnt(V.filter(v=>v.site==s.id).length)}</small></button>`).join('');
+  $('sites').innerHTML=sorted('s',m.sites).map(s=>`<button data-site="${s.id}" aria-pressed="${s.id==site}"><small>${FL[s.floor]}</small><span>${esc(sname(s))}</span><small>${cnt(V.filter(v=>v.site==s.id).length)}</small></button>`).join('');
   document.querySelectorAll('#sides [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==side));
-  const all=V.filter(v=>v.site==site),l=all.filter(v=>!side||!v.side||v.side==side);
-  paint(l.map(v=>card(v)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay strats para este punto. Pulsa «Añadir vídeo» y pega el enlace o sube el vídeo.'}</p>`,l);return}
+  const all=V.filter(v=>v.site==site),l=sorted('t',all).filter(v=>!side||!v.side||v.side==side);
+  paint(l.map((v,i)=>tac(v,i+1)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay strats para este punto. Pulsa «Añadir vídeo» y pega el enlace o sube el vídeo.'}</p>`,l);return}
+ paint(''); // al volver a los mapas se quitan los vídeos: así no sigue sonando ninguno
  const q=norm($('q').value.trim()),p=inb().length;
  $('inbox').hidden=!p||!!q;$('inbox').innerHTML=`<span>${p} sin clasificar</span><span>Ordenarlos</span>`;
- const hit=M.filter(m=>!q||m.al.some(a=>a.includes(q))||m.sites.some(s=>norm(sname(s)+' '+s.en).includes(q)));
+ const hit=sorted('m',M).filter(m=>!q||m.al.some(a=>a.includes(q))||m.sites.some(s=>norm(sname(s)+' '+s.en).includes(q)));
  $('maps').innerHTML=hit.map(m=>`<button class="map${sifoto.has(m.id)?' foto':''}" data-map="${m.id}" style="background:${m.color}"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${m.d}"/></svg>${F[m.id]&&!nofoto.has(m.id)?`<img alt="" data-foto="${m.id}" src="mapas/${F[m.id]}.jpg">`:''}<b>${m.name}</b><span>${cnt(V.filter(v=>v.map==m.id&&v.site).length)}</span></button>`).join('');
  const f=q?V.filter(v=>norm(v.title+' '+v.note).includes(q)):[];
  $('found').hidden=!q;$('found').innerHTML=f.map(v=>card(v,1)).join('')||(hit.length?'':'<p class="empty">Nada coincide con esa búsqueda.</p>');
@@ -158,14 +189,16 @@ $('mapa').innerHTML='<option value="">Elige el mapa</option>'+M.map(m=>`<option 
 $('mapa').onchange=()=>fillSites($('mapa').value);
 const open=(v,q)=>{edit=v||null;queue=!!q;const x=v||{map:byMap(cur)?cur:'',site:byMap(cur)?site:'',side};
  $('dt').textContent=q?`Clasificar (quedan ${inb().length})`:v?'Editar vídeo':'Añadir vídeo';
- $('url').value=x.url||'';$('url').readOnly=!!v;$('see').hidden=!v||!okUrl(v.url);if(v)$('see').href=okUrl(v.url)?v.url:'#';
+ $('url').value=x.url||'';$('url').readOnly=!!v;showCut(true);$('see').hidden=!v||!okUrl(v.url);if(v)$('see').href=okUrl(v.url)?v.url:'#';
  $('mapa').value=x.map||'';fillSites(x.map,x.site);$('lado').value=x.side||'';$('nom').value=x.title||'';$('nota').value=x.note||'';
  $('vf').value='';$('vh').textContent=v?.file?'Ya tiene un vídeo subido. Si eliges otro, lo cambia.':'En TikTok: Compartir → Guardar vídeo. Luego elígelo aquí. Máximo 30 MB.';
  $('ferr').textContent='';$('del').hidden=!v;$('del').textContent='Borrar';$('save').textContent=q?'Guardar y siguiente':'Guardar';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+const showCut=set=>{const u=($('url').value.match(/https?:\/\/\S+/)||[''])[0].replace(/^http:/,'https:'),on=isYt(u)&&!!ytId(u);$('corte').hidden=!on;if(!on){$('tde').value=$('tha').value='';return}const[a,b]=cut(u);if(set){$('tde').value=hms(a);$('tha').value=hms(b)}else{if(a)$('tde').value=hms(a);if(b)$('tha').value=hms(b)}};
+$('url').oninput=()=>showCut();
 const noDb=()=>'Los vídeos aún no han cargado. Comprueba la conexión y prueba otra vez.';
 let pick=null;$('vf').onchange=()=>{const f=$('vf').files[0];pick=f&&f.size<=30e6?{f,data:f.arrayBuffer()}:null;if(!pick)return;const me=pick;$('ferr').textContent='';$('vh').textContent='Preparando el vídeo…';me.data.then(()=>{if(pick===me)$('vh').textContent='Vídeo listo: '+(f.size/1e6).toFixed(1)+' MB.'},x=>{if(pick===me){$('vh').textContent='';$('ferr').textContent=why(x)}})};
 $('f').onsubmit=async e=>{e.preventDefault();const err=t=>$('ferr').textContent=t;err('');
- const raw=($('url').value.match(/https?:\/\/\S+/)||[''])[0].replace(/^http:/,'https:'),url=edit?edit.url:clean(raw);
+ const raw=($('url').value.match(/https?:\/\/\S+/)||[''])[0].replace(/^http:/,'https:'),base=edit?edit.url:clean(raw);let url=base;if(!$('corte').hidden){const a=secs($('tde').value),b=secs($('tha').value);if(isNaN(a)||isNaN(b))return err('Escribe el tiempo como 4:30.');if(b&&b<=a)return err('«Hasta» tiene que ser después de «Desde».');url=ytUrl(base,a,b)}
  const file=$('vf').files[0];if(file&&!/^video\//.test(file.type))return err('Ese archivo no es un vídeo.');if(file&&file.size>30e6)return err('El vídeo pesa más de 30 MB. Recórtalo o usa el enlace.');
  if(url?!okUrl(url):!file&&!edit?.file)return err('Sube el vídeo o pega un enlace de TikTok, YouTube, Instagram, Twitch, Medal, Streamable o X.');
  if(!$('punto').value)return err('Elige el mapa y el punto.');
@@ -202,15 +235,25 @@ $('g').onsubmit=async e=>{e.preventDefault();const say=t=>$('ierr').textContent=
 $('ren').onclick=()=>{ren=byMap(cur)?.sites.find(s=>s.id==site);if(!ren)return;$('rn').value=sname(ren);$('rerr').textContent='';$('rdlg').showModal()};
 $('r').onsubmit=async e=>{e.preventDefault();const n=$('rn').value.trim();if(!n)return $('rerr').textContent='Escribe un nombre.';if(!db)return $('rerr').textContent=noDb();
  try{await db.doc('names/'+ren.id).set({name:n});N[ren.id]=n;$('rdlg').close();draw()}catch(x){$('rerr').textContent=why(x)}};
+// Ventana de ordenar
+const oList=k=>k=='m'?M:k=='s'?byMap(cur).sites:V.filter(v=>v.site==site);
+const ARR={top:'M4 4h12M10 17V8M5 12l5-5 5 5',up:'M5 12l5-5 5 5',down:'M5 8l5 5 5-5'},TXT={top:'Poner la primera',up:'Subir',down:'Bajar'};
+let oCtx=[];const oDraw=()=>{$('osec').innerHTML=oCtx.map(k=>{const mo=ord[k]||'',l=mo=='man'?sorted(k,oList(k)):[];
+ return `<section><label>${{m:'Mapas',s:'Puntos de este mapa',t:'Tácticas de '+esc(sname(byMap(cur)?.sites.find(s=>s.id==site)||{id:'',name:'este punto'}))}[k]}<select data-om="${k}">${OP[k].map(([v,t])=>`<option value="${v}"${v==mo?' selected':''}>${t}</option>`).join('')}</select></label>${mo=='man'?`<p class="soft">Lo más importante, arriba. Este orden lo ve todo el grupo.</p><ol class="olis">${l.map((x,i)=>`<li><span>${i+1}. ${esc(oName(k,x))}</span>${['top','up','down'].map(d=>`<button type="button" data-mv="${d}" data-k="${k}" data-id="${esc(x.id)}" aria-label="${TXT[d]}: ${esc(oName(k,x))}"${(d=='down'?i==l.length-1:!i)?' disabled':''}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${ARR[d]}"/></svg></button>`).join('')}</li>`).join('')}</ol>${l.length?'':'<p class="soft">Todavía no hay tácticas en este punto.</p>'}`:''}</section>`}).join('')};
+$('osec').onchange=e=>{const k=e.target.dataset.om;if(!k)return;ord[k]=e.target.value;try{localStorage.orden=JSON.stringify(ord)}catch{}$('oerr').textContent='';oDraw();$('osec').querySelector(`[data-om=${k}]`).focus();draw()};
+$('osec').onclick=async e=>{const b=e.target.closest('[data-mv]');if(!b)return;if(!db||!ready)return $('oerr').textContent=noDb();const{k,id,mv}=b.dataset,ids=sorted(k,oList(k)).map(x=>x.id),i=ids.indexOf(id),j=mv=='top'?0:mv=='up'?i-1:i+1;if(j<0||j>=ids.length)return;
+ ids.splice(i,1);ids.splice(j,0,id);const key=oKey(k),old=N[key];N[key]=ids.slice(0,80);oDraw();draw();const q=[...$('osec').querySelectorAll(`[data-k=${k}]`)].filter(x=>x.dataset.id==id);(q.find(x=>x.dataset.mv==mv&&!x.disabled)||q.find(x=>!x.disabled))?.focus();
+ try{await db.doc('names/'+key).set({name:N[key]});$('oerr').textContent=''}catch(x){if(old)N[key]=old;else delete N[key];oDraw();draw();$('oerr').textContent=why(x)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ord]');if(!b)return;oCtx=b.dataset.ord=='m'?['m']:['t','s'];$('oerr').textContent='';oDraw();$('odlg').showModal()});
 $('add').onclick=()=>open();$('imp').onclick=()=>{$('ierr').textContent='';$('idlg').showModal()};
 $('back').onclick=()=>{location.hash='mapas'};$('inbox').onclick=()=>{location.hash='sin-clasificar'};
-$('q').oninput=draw;addEventListener('hashchange',draw);
+$('q').oninput=draw;addEventListener('hashchange',()=>{for(const d of['pl','odlg'])if($(d).open)$(d).close();draw()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('close'in d)b.closest('dialog').close();else if(d.map)location.hash=d.map;else if(d.site){site=d.site;draw()}
+ if('close'in d)b.closest('dialog').close();else if(d.map)location.hash=d.map;else if(d.tac){const c=abrir(abierta==d.tac?'':d.tac);if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}else if(d.site){if(site!=d.site)abierta='';site=d.site;draw()}
  else if('s'in d){side=d.s;try{localStorage.side=side}catch{}draw()}else if(d.edit){const v=V.find(v=>v.id==d.edit);if(v)open(v,!v.site)}});
 draw();
 // Reproductor: TikTok y YouTube dentro de la app; el resto se abre fuera
-const embed=async u=>{const y=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{11})/);if(y)return'https://www.youtube.com/embed/'+y[1]+'?autoplay=1&playsinline=1';
+const embed=async u=>{const y=isYt(u)&&ytId(u);if(y){const[a,b]=cut(u);return'https://www.youtube.com/embed/'+y+'?autoplay=1&playsinline=1&rel=0'+(a?'&start='+a:'')+(b?'&end='+b:'')}
  if(!/tiktok\.com/.test(u))return'';let id=(u.match(/\/(?:video|photo)\/(\d{8,})/)||[])[1];
  if(!id){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const j=await(await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(u),{signal:c.signal})).json();id=j.embed_product_id||(j.html?.match(/(?:data-video-id="|player\/v1\/)(\d{8,})/)||[])[1]}catch{}clearTimeout(t)}
  return/^\d{8,}$/.test(id||'')?'https://www.tiktok.com/player/v1/'+id+'?autoplay=1&loop=1&rel=0':''};
@@ -219,10 +262,14 @@ const getFile=async v=>{if(mem[v.fid])return mem[v.fid];let c=null,b=null;const 
  if(!b){const parts=[];for(let i=0;i<v.file;i++)parts.push(await db.getPart('archivos/'+v.fid+'_'+i));b=new Blob(parts,{type:v.mime||'video/mp4'});try{await c?.put(key,new Response(b,{headers:{'content-type':b.type}}))}catch{}}
  return mem[v.fid]=URL.createObjectURL(b)};
 const el=(n,p)=>Object.assign(document.createElement(n),p);
+// Velocidad: se aplica a todos los vídeos subidos y se recuerda en este móvil
+let speed=1;try{speed=[.5,1,1.5,2].includes(+localStorage.vel)?+localStorage.vel:1}catch{}
+const setSpeed=v=>{speed=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.media video').forEach(x=>{x.defaultPlaybackRate=v;x.playbackRate=v});document.querySelectorAll('.vel button').forEach(b=>b.setAttribute('aria-pressed',+b.value==v))};
+const speedBar=()=>{const d=el('div',{className:'vel'});d.setAttribute('role','group');d.setAttribute('aria-label','Velocidad');for(const v of[.5,1,1.5,2])d.append(el('button',{type:'button',value:v,textContent:'x'+String(v).replace('.',','),onclick:()=>setSpeed(v)}));return d};
 const mount=async(box,v,auto)=>{const tag=box.tag={},live=()=>box.tag===tag;box.replaceChildren(el('p',{textContent:'Cargando el vídeo…'}));
- if(v.file){try{const src=await getFile(v);if(live())box.replaceChildren(el('video',{src,controls:true,playsInline:true,loop:true,preload:'metadata',autoplay:!!auto}))}catch{if(live())box.replaceChildren(el('p',{textContent:'No se ha podido cargar el vídeo. Comprueba la conexión y vuelve a entrar.'}))}return}
+ if(v.file){try{const src=await getFile(v);if(live()){const vd=el('video',{src,controls:true,playsInline:true,loop:true,preload:'metadata',autoplay:!!auto});box.replaceChildren(vd,speedBar());setSpeed(speed);vd.onloadedmetadata=()=>{vd.playbackRate=speed}}}catch{if(live())box.replaceChildren(el('p',{textContent:'No se ha podido cargar el vídeo. Comprueba la conexión y vuelve a entrar.'}))}return}
  let e=await embed(v.url);if(!live())return;
- if(e){if(!auto)e=e.replace('autoplay=1','autoplay=0');const f=el('iframe',{title:v.title||'Vídeo de la strat',allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,src:e});box.replaceChildren(f);return}
+ if(e){if(!auto)e=e.replace('autoplay=1','autoplay=0');const f=el('iframe',{title:v.title||'Vídeo de la strat',allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,src:e});if(isYt(v.url)&&!/\/shorts\//.test(v.url))f.className='ancho';box.replaceChildren(f);return}
  const n=[el('p',{textContent:/tiktok/.test(v.url)?'Este enlace corto de TikTok no se puede ver aquí. Pulsa «Editar» y sube el vídeo para verlo dentro.':'Este vídeo no se puede ver aquí. Pulsa «Editar» y sube el archivo para verlo dentro.'})];
  if(okUrl(v.url))n.push(el('a',{className:'btn hot',target:'_blank',rel:'noopener',href:v.url,textContent:'Abrir fuera'}));box.replaceChildren(...n)};
 const play=v=>{$('pt').textContent=v.title||'Vídeo';$('pn').textContent=v.note||'';$('po').hidden=!okUrl(v.url);if(okUrl(v.url))$('po').href=v.url;$('pl').showModal();mount($('pm'),v,true)};
