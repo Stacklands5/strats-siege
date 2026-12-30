@@ -47,7 +47,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin-top:14px}
 .vid{background:var(--up);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
 .vid h3{font-size:22px;overflow-wrap:anywhere}.vid p{overflow-wrap:anywhere}.vid .btn{flex:1}.vid button{background:var(--line)}.vid .hot{background:var(--hot);flex:1}
-.media{display:grid;gap:10px;place-content:center;justify-items:stretch;text-align:center;min-height:96px;background:#111013;border-radius:6px;overflow:hidden;color:var(--soft)}.vel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 8px 8px}.vid .vel button,.vel button{background:var(--line);padding:8px 4px}.vid .vel button[aria-pressed=true],.vel button[aria-pressed=true]{background:var(--ink);color:var(--on)}.media p{padding:14px 14px 0}.media .btn{margin:0 14px 14px}.media iframe,.media video{display:block;width:100%;border:0;background:#000}.media iframe{aspect-ratio:9/16;min-height:578px}.media video{max-height:78dvh}.list.big{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.media{display:grid;gap:10px;place-content:center;justify-items:stretch;text-align:center;min-height:96px;background:#111013;border-radius:6px;overflow:hidden;color:var(--soft)}.vel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 8px 8px}.vid .vel button,.vel button{background:var(--line);padding:8px 4px}.vid .vel button[aria-pressed=true],.vel button[aria-pressed=true]{background:var(--ink);color:var(--on)}.media p{padding:14px 14px 0}.media p.truco{padding:0 14px 10px;font-size:14px}.media .btn{margin:0 14px 14px}.media iframe,.media video{display:block;width:100%;border:0;background:#000}.media iframe{aspect-ratio:9/16;min-height:578px}.media video{max-height:78dvh}.list.big{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
 .tac{background:var(--up);border-radius:6px;overflow:hidden}.list.tacs{grid-template-columns:minmax(0,760px)}
 .tac h3{font-size:inherit;line-height:inherit}.tac .cab{width:100%;min-height:64px;padding:10px 14px;gap:12px;justify-content:flex-start;text-align:left;border-radius:6px}
 .cab:focus-visible{outline-offset:-3px}.cab .num{flex:none;width:30px;font:800 26px/1 "Saira Condensed",Impact,sans-serif;color:var(--hot)}
@@ -253,7 +253,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('s'in d){side=d.s;try{localStorage.side=side}catch{}draw()}else if(d.edit){const v=V.find(v=>v.id==d.edit);if(v)open(v,!v.site)}});
 draw();
 // Reproductor: TikTok y YouTube dentro de la app; el resto se abre fuera
-const embed=async u=>{const y=isYt(u)&&ytId(u);if(y){const[a,b]=cut(u);return'https://www.youtube.com/embed/'+y+'?autoplay=1&playsinline=1&rel=0'+(a?'&start='+a:'')+(b?'&end='+b:'')}
+const embed=async u=>{const y=isYt(u)&&ytId(u);if(y){const[a,b]=cut(u);return'https://www.youtube.com/embed/'+y+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(a?'&start='+a:'')+(b?'&end='+b:'')}
  if(!/tiktok\.com/.test(u))return'';let id=(u.match(/\/(?:video|photo)\/(\d{8,})/)||[])[1];
  if(!id){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const j=await(await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(u),{signal:c.signal})).json();id=j.embed_product_id||(j.html?.match(/(?:data-video-id="|player\/v1\/)(\d{8,})/)||[])[1]}catch{}clearTimeout(t)}
  return/^\d{8,}$/.test(id||'')?'https://www.tiktok.com/player/v1/'+id+'?autoplay=1&loop=1&rel=0':''};
@@ -262,14 +262,19 @@ const getFile=async v=>{if(mem[v.fid])return mem[v.fid];let c=null,b=null;const 
  if(!b){const parts=[];for(let i=0;i<v.file;i++)parts.push(await db.getPart('archivos/'+v.fid+'_'+i));b=new Blob(parts,{type:v.mime||'video/mp4'});try{await c?.put(key,new Response(b,{headers:{'content-type':b.type}}))}catch{}}
  return mem[v.fid]=URL.createObjectURL(b)};
 const el=(n,p)=>Object.assign(document.createElement(n),p);
-// Velocidad: se aplica a todos los vídeos subidos y se recuerda en este móvil
+// Velocidad: se aplica a los vídeos subidos y a los de YouTube, y se recuerda en este móvil
 let speed=1;try{speed=[.5,1,1.5,2].includes(+localStorage.vel)?+localStorage.vel:1}catch{}
-const setSpeed=v=>{speed=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.media video').forEach(x=>{x.defaultPlaybackRate=v;x.playbackRate=v});document.querySelectorAll('.vel button').forEach(b=>b.setAttribute('aria-pressed',+b.value==v))};
+// YouTube deja cambiar la velocidad por mensajes a su reproductor. TikTok no: allí se cambia en su rueda de ajustes
+const YTO='https://www.youtube.com',ytSay=(f,m)=>{try{f.contentWindow.postMessage(JSON.stringify(m),YTO)}catch{}},ytRate=f=>ytSay(f,{event:'command',func:'setPlaybackRate',args:[speed]});
+const ytInit=f=>{f.yt=1;let n=0;f.addEventListener('load',()=>{const t=setInterval(()=>{if(f.oido||!f.isConnected||++n>40)return clearInterval(t);ytSay(f,{event:'listening',id:1})},250)})};
+addEventListener('message',e=>{if(e.origin!=YTO)return;const f=[...document.querySelectorAll('.media iframe')].find(x=>x.yt&&x.contentWindow==e.source);if(!f)return;let d;try{d=JSON.parse(e.data)}catch{return}
+ if(!f.oido){f.oido=1;ytRate(f)}if(!f.visto&&(d.info===1&&d.event=='onStateChange'||d.info?.playerState===1)){f.visto=1;ytRate(f)}});
+const setSpeed=v=>{speed=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.media video').forEach(x=>{x.defaultPlaybackRate=v;x.playbackRate=v});document.querySelectorAll('.media iframe').forEach(f=>{if(f.yt)ytRate(f)});document.querySelectorAll('.vel button').forEach(b=>b.setAttribute('aria-pressed',+b.value==v))};
 const speedBar=()=>{const d=el('div',{className:'vel'});d.setAttribute('role','group');d.setAttribute('aria-label','Velocidad');for(const v of[.5,1,1.5,2])d.append(el('button',{type:'button',value:v,textContent:'x'+String(v).replace('.',','),onclick:()=>setSpeed(v)}));return d};
 const mount=async(box,v,auto)=>{const tag=box.tag={},live=()=>box.tag===tag;box.replaceChildren(el('p',{textContent:'Cargando el vídeo…'}));
  if(v.file){try{const src=await getFile(v);if(live()){const vd=el('video',{src,controls:true,playsInline:true,loop:true,preload:'metadata',autoplay:!!auto});box.replaceChildren(vd,speedBar());setSpeed(speed);vd.onloadedmetadata=()=>{vd.playbackRate=speed}}}catch{if(live())box.replaceChildren(el('p',{textContent:'No se ha podido cargar el vídeo. Comprueba la conexión y vuelve a entrar.'}))}return}
  let e=await embed(v.url);if(!live())return;
- if(e){if(!auto)e=e.replace('autoplay=1','autoplay=0');const f=el('iframe',{title:v.title||'Vídeo de la strat',allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,src:e});if(isYt(v.url)&&!/\/shorts\//.test(v.url))f.className='ancho';box.replaceChildren(f);return}
+ if(e){if(!auto)e=e.replace('autoplay=1','autoplay=0');const f=el('iframe',{title:v.title||'Vídeo de la strat',allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,src:e});if(isYt(v.url)&&!/\/shorts\//.test(v.url))f.className='ancho';if(isYt(v.url)){ytInit(f);box.replaceChildren(f,speedBar());setSpeed(speed)}else box.replaceChildren(f,el('p',{className:'truco',textContent:'Velocidad: rueda de ajustes del vídeo → Playback Speed.'}));return}
  const n=[el('p',{textContent:/tiktok/.test(v.url)?'Este enlace corto de TikTok no se puede ver aquí. Pulsa «Editar» y sube el vídeo para verlo dentro.':'Este vídeo no se puede ver aquí. Pulsa «Editar» y sube el archivo para verlo dentro.'})];
  if(okUrl(v.url))n.push(el('a',{className:'btn hot',target:'_blank',rel:'noopener',href:v.url,textContent:'Abrir fuera'}));box.replaceChildren(...n)};
 const play=v=>{$('pt').textContent=v.title||'Vídeo';$('pn').textContent=v.note||'';$('po').hidden=!okUrl(v.url);if(okUrl(v.url))$('po').href=v.url;$('pl').showModal();mount($('pm'),v,true)};
