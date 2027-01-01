@@ -120,7 +120,7 @@ const M=[
 ['villa','Villa','#8a5a78','','M8 92V44a20 20 0 0140 0v48H38V46a10 10 0 00-20 0v46zM54 92V44a20 20 0 0140 0v48H84V46a10 10 0 00-20 0v46zM4 10h94v10H4z',['2F|Sala de aviación / Sala de juegos|Aviator Room / Games Room','2F|Sala de trofeos / Sala de estatuas|Trophy Room / Statuary Room','1F|Comedor / Cocina|Dining Room / Kitchen','B|Almacén de arte / Oficina antigua|Art Storage / Old Office']],
 ['otros','Otros mapas','#5a5860','','M20 40h16v16H20zm24 0h16v16H44zm24 0h16v16H68z',[]]
 ].map(([id,name,color,al,d,s])=>({id,name,color,d,al:[name,...al.split(',')].map(norm).filter(Boolean),
- sites:[...s.map((x,i)=>({id:id+'-'+i,floor:x.split('|')[0],name:x.split('|')[1],en:x.split('|')[2]})),{id:id+'-all',floor:'General',en:'',name:id=='otros'?'Todos los vídeos':'Todo el mapa'}]}));
+ sites:[...s.map((x,i)=>({id:id+'-'+i,floor:x.split('|')[0],name:x.split('|')[1],en:x.split('|')[2]})),...(id=='otros'?[['all','Todos los vídeos']]:[['all','Line Ups']]).map(([k,name])=>({id:id+'-'+k,floor:'General',en:'',name}))]}));
 const FL={'3F':'3.ª planta','2F':'2.ª planta','1F':'Planta 1',B:'Sótano',General:'General'},SD={atk:'Ataque',def:'Defensa'};
 let V=[],N={},db=null,ready=false,cur=null,site='',side='',edit=null,queue=false,ren=null;
 try{side=localStorage.side||''}catch{}
@@ -175,7 +175,7 @@ const draw=()=>{
   $('sites').innerHTML=sorted('s',m.sites).map(s=>`<button data-site="${s.id}" aria-pressed="${s.id==site}"><small>${FL[s.floor]}</small><span>${esc(sname(s))}</span><small>${cnt(V.filter(v=>v.site==s.id).length)}</small></button>`).join('');
   document.querySelectorAll('#sides [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==side));
   const all=V.filter(v=>v.site==site),l=sorted('t',all).filter(v=>!side||!v.side||v.side==side);
-  paint(l.map((v,i)=>tac(v,i+1)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay strats para este punto. Pulsa «Añadir vídeo» y pega el enlace o sube el vídeo.'}</p>`,l);return}
+  paint(l.map((v,i)=>tac(v,i+1)).join('')||`<p class="empty">${!ready?'Los vídeos aparecerán aquí al cargar.':all.length?'No hay vídeos de este lado. Pulsa «Todo» para ver los demás.':'Aún no hay vídeos aquí. Pulsa «Añadir vídeo» y pega el enlace o sube el vídeo.'}</p>`,l);return}
  paint(''); // al volver a los mapas se quitan los vídeos: así no sigue sonando ninguno
  const q=norm($('q').value.trim()),p=inb().length;
  $('inbox').hidden=!p||!!q;$('inbox').innerHTML=`<span>${p} sin clasificar</span><span>Ordenarlos</span>`;
